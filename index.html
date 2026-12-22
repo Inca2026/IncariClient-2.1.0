@@ -66,14 +66,7 @@
     }
 
     /* Left Hover-Expandable Navigation Drawer */
-    .left-hover-zone {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 24px;
-      height: 100vh;
-      z-index: 800;
-    }
+    .left-hover-zone { position: fixed; top: 0; left: 0; width: 24px; height: 100vh; z-index: 800; }
     .left-tab-pill {
       position: fixed;
       left: 0;
@@ -114,7 +107,6 @@
       gap: 18px;
     }
     .sidebar.open { transform: translateX(0); }
-
     .brand {
       font-size: 17px;
       font-weight: 800;
@@ -154,16 +146,8 @@
       cursor: pointer;
       transition: background 0.16s, color 0.16s, border-color 0.16s, transform 0.16s;
     }
-    .nav-btn:hover {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      transform: translateX(3px);
-    }
-    .nav-btn.active {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border-color: rgba(56, 217, 169, 0.25);
-    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); transform: translateX(3px); }
+    .nav-btn.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(56, 217, 169, 0.25); }
     .nav-btn.active::before {
       content: "";
       position: absolute;
@@ -188,7 +172,7 @@
     }
     input:focus, select:focus { border-color: rgba(56, 217, 169, 0.55); }
 
-    /* Full-Screen Architectural Center Canvas */
+    /* Full-Screen Center Canvas */
     .main {
       height: 100vh;
       width: 100vw;
@@ -212,13 +196,7 @@
       width: 100%;
       margin: 0 auto;
     }
-    .content-area {
-      padding: 20px 44px;
-      max-width: 1240px;
-      width: 100%;
-      margin: 0 auto;
-      flex: 1;
-    }
+    .content-area { padding: 20px 44px; max-width: 1240px; width: 100%; margin: 0 auto; flex: 1; }
     .hero {
       background: linear-gradient(135deg, rgba(20, 28, 39, 0.92), rgba(14, 19, 27, 0.95));
       border: 1px solid var(--border);
@@ -237,12 +215,7 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 14px;
-    }
-
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
     .info-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -250,11 +223,7 @@
       padding: 18px 20px;
       transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
     }
-    .info-card:hover {
-      border-color: rgba(56, 217, 169, 0.3);
-      background: var(--panel-hover);
-      transform: translateY(-2px);
-    }
+    .info-card:hover { border-color: rgba(56, 217, 169, 0.3); background: var(--panel-hover); transform: translateY(-2px); }
     .info-card h3 { font-size: 14.5px; margin-bottom: 6px; }
     .info-card p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 
@@ -287,12 +256,7 @@
     .btn-small:hover { border-color: rgba(56, 217, 169, 0.5); color: var(--accent); background: rgba(56, 217, 169, 0.06); }
 
     /* Centered Full-Width Launch Dock */
-    .launch-bar-wrap {
-      padding: 0 44px 22px;
-      max-width: 1240px;
-      width: 100%;
-      margin: 0 auto;
-    }
+    .launch-bar-wrap { padding: 0 44px 22px; max-width: 1240px; width: 100%; margin: 0 auto; }
     .launch-bar {
       background: rgba(15, 21, 30, 0.94);
       border: 1px solid var(--border);
@@ -321,13 +285,7 @@
     .play-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .progress-wrap { width: 100%; }
-    .progress-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .track { width: 100%; height: 6px; background: #080b10; border-radius: 999px; overflow: hidden; }
     .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s ease-out; }
 
@@ -371,7 +329,6 @@
       flex-direction: column;
     }
     .social-drawer.open { transform: translateX(0); }
-
     .drawer-header {
       padding: 15px 16px;
       border-bottom: 1px solid var(--border);
@@ -384,12 +341,7 @@
       justify-content: space-between;
       align-items: center;
     }
-    .drawer-friends {
-      max-height: 36%;
-      overflow-y: auto;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
+    .drawer-friends { max-height: 36%; overflow-y: auto; padding: 10px 12px; border-bottom: 1px solid var(--border); }
     .drawer-chat { flex: 1; display: flex; flex-direction: column; padding: 12px; overflow: hidden; }
     .friend-item {
       display: flex;
@@ -441,7 +393,7 @@
         <span class="brand-badge">Account</span>
       </div>
       <div class="rec-banner">
-        <strong>Incari Account Recommended:</strong> Signing in links your save profile automatically, syncs online friends, shows active server IPs, and enables live chat.
+        <strong>Incari Account Recommended:</strong> Signing in syncs online friends, displays active server IPs, and enables live hover chat.
       </div>
       <form id="incari-login-form" style="display:flex;flex-direction:column;gap:10px;">
         <input id="login-user" type="text" placeholder="Incari Username" required />
@@ -456,6 +408,33 @@
     </div>
   </div>
 
+  <!-- BUILT-IN CREATE / EDIT INSTANCE MODAL -->
+  <div id="instance-modal" class="overlay-backdrop hidden">
+    <div class="modal-card" style="max-width:430px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 id="inst-modal-title" style="font-size:18px;">Create New Instance</h2>
+        <button type="button" id="inst-modal-close" class="btn-small" style="margin:0;">Cancel</button>
+      </div>
+      <form id="instance-form" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="inst-edit-id" />
+        <div>
+          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:5px;">INSTANCE NAME</label>
+          <input id="inst-name-input" type="text" placeholder="e.g., Survival SMP or PvP Profile" required />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:5px;">GAME VERSION</label>
+          <select id="inst-version-select"></select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:5px;">NOTES / DESCRIPTION (OPTIONAL)</label>
+          <input id="inst-notes-input" type="text" placeholder="Custom keybinds, server IP, or notes..." />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="submit" class="btn-primary">Save Instance</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <!-- FIRST-TIME STARTUP TUTORIAL MODAL -->
   <div id="tutorial-overlay" class="overlay-backdrop hidden">
     <div class="modal-card" style="max-width:450px;">
@@ -480,17 +459,15 @@
       <span>INCARI</span>
       <span class="brand-badge">Launcher</span>
     </div>
-
     <div class="profile-card">
       <div style="font-size:14px;font-weight:700;"><span class="dot"></span><span id="signed-in-user">Guest</span></div>
       <div id="account-role-label" style="font-size:11px;color:var(--muted);margin-top:3px;">Guest Mode</div>
       <div id="incari-net-status" style="font-size:11px;color:var(--accent);margin-top:2px;">Connecting...</div>
     </div>
-
     <nav class="nav-tabs">
       <button class="nav-btn active" data-tab="play">Play & Releases</button>
-      <button class="nav-btn" data-tab="social">Friends & Servers</button>
       <button class="nav-btn" data-tab="cache">Saved Instances</button>
+      <button class="nav-btn" data-tab="social">Friends & Servers</button>
       <button class="nav-btn" data-tab="settings">Settings</button>
     </nav>
     <div style="font-size:11px;color:var(--muted);text-align:center;">Move cursor away to hide</div>
@@ -514,27 +491,45 @@
           <h1 id="version-title">IncariClient 2.1.0 (Latest)</h1>
           <p id="version-notes">Full offline client build.</p>
           <div class="meta-pills">
-            <span class="meta-pill">Cloudflare Edge CDN</span>
+            <span class="meta-pill" id="hero-ver-pill">Version 2.1.0</span>
+            <span class="meta-pill">Isolated Instance Save</span>
             <span class="meta-pill">IndexedDB Local Cache</span>
-            <span class="meta-pill">Account-Linked Saves</span>
           </div>
         </div>
         <div class="card-grid">
+          <div class="info-card">
+            <h3>Isolated Instance Saves</h3>
+            <p>Each instance keeps its own separate client settings, keybinds, and server list—even if two instances share the same game version.</p>
+          </div>
           <div class="info-card">
             <h3>Edge Navigation & Chat</h3>
             <p>Hover the left edge to switch tabs or the right edge to view online friends, copy active server IPs, and send direct messages.</p>
           </div>
           <div class="info-card">
             <h3>Multi-Tab Play</h3>
-            <p>Launching opens your selected instance in a dedicated browser tab by default so you can keep messaging friends here.</p>
-          </div>
-          <div class="info-card">
-            <h3>Saved Instances</h3>
-            <p>Customize instance display names and release notes or free up disk space anytime from the Saved Instances tab.</p>
+            <p>Launching opens your selected instance in a dedicated browser tab by default so your launcher stays ready in the background.</p>
           </div>
         </div>
       </section>
 
+      <section id="tab-cache" class="hidden anim-fade">
+        <div class="hero">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+            <div>
+              <h1>Saved Instances</h1>
+              <p>Create custom instances with isolated saves, edit names/versions in-app, or manage downloaded version caches.</p>
+            </div>
+            <button type="button" class="btn-primary" id="new-instance-btn">+ New Instance</button>
+          </div>
+          <div id="instance-list" style="margin-top:16px;"></div>
+          <input type="file" id="import-file-input" accept=".json" class="hidden" />
+
+          <div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--border);">
+            <h3 style="font-size:13px;text-transform:uppercase;color:var(--muted);letter-spacing:0.6px;margin-bottom:10px;">Downloaded Version Bundles</h3>
+            <div id="cache-list"></div>
+          </div>
+        </div>
+      </section>
       <section id="tab-social" class="hidden anim-fade">
         <div class="hero" style="padding:24px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -561,18 +556,10 @@
         </div>
       </section>
 
-      <section id="tab-cache" class="hidden anim-fade">
-        <div class="hero">
-          <h1>Saved Instances</h1>
-          <p>Edit custom display names or notes for your installed instances, or delete cached files to free space.</p>
-          <div id="cache-list" style="margin-top:16px;"></div>
-        </div>
-      </section>
-
       <section id="tab-settings" class="hidden anim-fade">
         <div class="hero">
           <h1>Launcher Settings</h1>
-          <p>Configure launch behavior, notifications, audio feedback, saves, and your Incari account.</p>
+          <p>Configure launch behavior, notifications, audio feedback, and your Incari account.</p>
           <div style="margin-top:14px;">
             <div class="setting-row">
               <div>
@@ -601,17 +588,6 @@
             </div>
             <div class="setting-row">
               <div>
-                <strong>Profile Save Backup (<span id="save-user-label">Guest</span>)</strong>
-                <div style="font-size:12px;color:var(--muted);">Export or restore your current account's local save file.</div>
-              </div>
-              <div>
-                <button class="btn-small" style="margin:0;" id="export-save-btn">Export Save</button>
-                <button class="btn-small" style="margin:0;" id="import-save-btn">Import Save</button>
-                <input type="file" id="import-file-input" accept=".json" class="hidden" />
-              </div>
-            </div>
-            <div class="setting-row">
-              <div>
                 <strong>Startup Walkthrough</strong>
                 <div style="font-size:12px;color:var(--muted);">Replay the first-time launcher tutorial.</div>
               </div>
@@ -633,7 +609,7 @@
       <footer class="launch-bar">
         <div>
           <label style="font-size:10px; color:var(--muted); display:block; margin-bottom:4px; letter-spacing:0.5px;">INSTANCE</label>
-          <select id="version-select"></select>
+          <select id="instance-select"></select>
         </div>
         <div class="progress-wrap">
           <div class="progress-labels">
@@ -665,17 +641,17 @@
       </form>
     </div>
   </aside>
-
   <script src="incari-social.js"></script>
   <script>
     let VERSIONS = {};
     const DB_NAME = 'IncariLauncherDB';
     const STORE_NAME = 'builds';
-    const META_KEY = '__incari_instance_meta__';
+    const INSTANCES_KEY = '__incari_custom_instances__';
+    const ACTIVE_INST_KEY = '__incari_active_instance_id__';
     const SETTINGS_KEY = '__incari_launcher_settings__';
     const TUT_DONE_KEY = '__incari_tutorial_seen__';
 
-    const versionSelect = document.getElementById('version-select');
+    const instanceSelect = document.getElementById('instance-select');
     const playBtn = document.getElementById('play-btn');
     const statusText = document.getElementById('status-text');
     const bytesText = document.getElementById('bytes-text');
@@ -741,48 +717,32 @@
       setTimeout(() => t.remove(), 3400);
     };
 
-    // --- Left Hover-Expandable Sidebar ---
+    // --- Left & Right Hover Drawers ---
     const leftSidebar = document.getElementById('left-sidebar');
     const leftPill = document.getElementById('left-tab-pill');
     let closeLeftTimer = null;
-    function openLeft() {
-      clearTimeout(closeLeftTimer);
-      if (!leftSidebar.classList.contains('open')) window.playLauncherSfx('slide');
-      leftSidebar.classList.add('open');
-      leftPill.style.opacity = '0';
-    }
-    function scheduleCloseLeft() {
-      closeLeftTimer = setTimeout(() => { leftSidebar.classList.remove('open'); leftPill.style.opacity = '1'; }, 280);
-    }
+    function openLeft() { clearTimeout(closeLeftTimer); if (!leftSidebar.classList.contains('open')) window.playLauncherSfx('slide'); leftSidebar.classList.add('open'); leftPill.style.opacity = '0'; }
+    function scheduleCloseLeft() { closeLeftTimer = setTimeout(() => { leftSidebar.classList.remove('open'); leftPill.style.opacity = '1'; }, 280); }
     document.getElementById('left-hover-zone').addEventListener('mouseenter', openLeft);
     leftPill.addEventListener('mouseenter', openLeft);
     leftSidebar.addEventListener('mouseenter', () => clearTimeout(closeLeftTimer));
     leftSidebar.addEventListener('mouseleave', scheduleCloseLeft);
 
-    // --- Right Hover-Expandable Chat Drawer ---
     const drawer = document.getElementById('social-drawer');
     const pill = document.getElementById('drawer-tab-pill');
     let closeDrawerTimer = null;
-    function openDrawer() {
-      clearTimeout(closeDrawerTimer);
-      if (!drawer.classList.contains('open')) window.playLauncherSfx('slide');
-      drawer.classList.add('open');
-      pill.style.opacity = '0';
-    }
-    function scheduleCloseDrawer() {
-      closeDrawerTimer = setTimeout(() => { drawer.classList.remove('open'); pill.style.opacity = '1'; }, 280);
-    }
+    function openDrawer() { clearTimeout(closeDrawerTimer); if (!drawer.classList.contains('open')) window.playLauncherSfx('slide'); drawer.classList.add('open'); pill.style.opacity = '0'; }
+    function scheduleCloseDrawer() { closeDrawerTimer = setTimeout(() => { drawer.classList.remove('open'); pill.style.opacity = '1'; }, 280); }
     document.getElementById('right-hover-zone').addEventListener('mouseenter', openDrawer);
     pill.addEventListener('mouseenter', openDrawer);
     drawer.addEventListener('mouseenter', () => clearTimeout(closeDrawerTimer));
     drawer.addEventListener('mouseleave', scheduleCloseDrawer);
-
     // --- Startup Tutorial ---
     const TUT_STEPS = [
-      { title: 'Welcome to Incari Launcher', body: 'Manage your IncariClient releases, chat with online friends, and keep isolated save profiles in one clean workspace.' },
-      { title: 'Hover Edge Navigation', body: 'Move your cursor to the left edge to open the navigation menu, or to the right edge to slide open online friends and live chat.' },
-      { title: 'Saved Instances & Multi-Tab Launch', body: 'Versions cache locally in your browser. Clicking Launch opens the client in a new tab by default so your launcher stays ready.' },
-      { title: 'Customize in Settings', body: 'Open the left menu and visit Settings to toggle new-tab launching, adjust sound effects, export save backups, or replay this guide.' }
+      { title: 'Welcome to Incari Launcher', body: 'Manage multiple custom IncariClient instances, chat with online friends, and keep isolated game saves in one clean workspace.' },
+      { title: 'Custom Saved Instances', body: 'Open Saved Instances from the left menu to create multiple profiles of the same version—each with its own isolated settings and server list.' },
+      { title: 'Hover Edge Chat & Server Copy', body: 'Move your cursor to the right edge anytime to view online friends, copy active server IPs, and send direct messages.' },
+      { title: 'Multi-Tab Play & Settings', body: 'Clicking Launch opens your selected instance in a new tab by default. Customize launch behavior and sound effects in Settings.' }
     ];
     let tutIndex = 0;
     const tutOverlay = document.getElementById('tutorial-overlay');
@@ -805,9 +765,7 @@
     document.getElementById('replay-tut-btn').addEventListener('click', startTutorial);
     if (!localStorage.getItem(TUT_DONE_KEY)) startTutorial();
 
-    // --- IndexedDB & Profile Isolation ---
-    function getInstanceMeta() { return JSON.parse(localStorage.getItem(META_KEY) || '{}'); }
-    function saveInstanceMeta(m) { localStorage.setItem(META_KEY, JSON.stringify(m)); }
+    // --- IndexedDB & Per-Instance Save Isolation ---
     function getVersionFiles(verId, count) {
       if (!count || count <= 0) return [`versions/${verId}/index.html`];
       return Array.from({ length: count }, (_, i) => `versions/${verId}/part${i + 1}`);
@@ -833,103 +791,220 @@
       return new Promise((res) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).delete(ver); tx.oncomplete = () => res(); });
     }
 
-    let currentProfile = 'Guest';
-    function snapshotSave(user) {
+    let instances = JSON.parse(localStorage.getItem(INSTANCES_KEY) || '[]');
+    let activeInstanceId = localStorage.getItem(ACTIVE_INST_KEY) || '';
+    let importingInstanceId = null;
+
+    function saveInstancesList() { localStorage.setItem(INSTANCES_KEY, JSON.stringify(instances)); }
+    function snapshotInstanceSave(instId) {
+      if (!instId) return;
       const data = {};
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k.startsWith('__incari_') && k !== 'incari_chat_session_v1') data[k] = localStorage.getItem(k);
       }
-      localStorage.setItem(`__incari_launcher_save_${user}`, JSON.stringify(data));
+      localStorage.setItem(`__incari_inst_save_${instId}`, JSON.stringify(data));
     }
-    function loadSave(user) {
+    function loadInstanceSave(instId) {
       const rm = [];
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k.startsWith('__incari_') && k !== 'incari_chat_session_v1') rm.push(k); }
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k.startsWith('__incari_') && k !== 'incari_chat_session_v1') rm.push(k);
+      }
       rm.forEach((k) => localStorage.removeItem(k));
-      const raw = localStorage.getItem(`__incari_launcher_save_${user}`);
+      const raw = localStorage.getItem(`__incari_inst_save_${instId}`);
       if (raw) Object.entries(JSON.parse(raw)).forEach(([k, v]) => localStorage.setItem(k, v));
-      document.getElementById('save-user-label').textContent = user;
     }
-    window.setLauncherProfile = (u) => { snapshotSave(currentProfile); currentProfile = u || 'Guest'; loadSave(currentProfile); };
-    loadSave('Guest');
+    function switchActiveInstance(newId) {
+      if (activeInstanceId && activeInstanceId !== newId) snapshotInstanceSave(activeInstanceId);
+      activeInstanceId = newId;
+      localStorage.setItem(ACTIVE_INST_KEY, activeInstanceId);
+      loadInstanceSave(activeInstanceId);
+    }
+    // --- Built-In Create/Edit Instance Modal ---
+    const instModal = document.getElementById('instance-modal');
+    function openInstanceModal(editId = null) {
+      window.playLauncherSfx('click');
+      const verDropdown = document.getElementById('inst-version-select');
+      verDropdown.innerHTML = Object.values(VERSIONS).map((v) => `<option value="${v.id}">${v.name || v.id} (${v.id})</option>`).join('');
 
-    document.getElementById('export-save-btn').addEventListener('click', () => {
-      snapshotSave(currentProfile);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([localStorage.getItem(`__incari_launcher_save_${currentProfile}`) || '{}'], { type: 'application/json' }));
-      a.download = `${currentProfile}_incari_save.json`; a.click();
-    });
-    document.getElementById('import-save-btn').addEventListener('click', () => document.getElementById('import-file-input').click());
-    document.getElementById('import-file-input').addEventListener('change', async (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      const txt = await f.text(); JSON.parse(txt);
-      localStorage.setItem(`__incari_launcher_save_${currentProfile}`, txt); loadSave(currentProfile);
-      window.notifyUser(`Imported save for ${currentProfile}`);
+      if (editId) {
+        const inst = instances.find((i) => i.id === editId);
+        if (!inst) return;
+        document.getElementById('inst-modal-title').textContent = 'Edit Instance';
+        document.getElementById('inst-edit-id').value = inst.id;
+        document.getElementById('inst-name-input').value = inst.name;
+        verDropdown.value = inst.versionId;
+        document.getElementById('inst-notes-input').value = inst.notes || '';
+      } else {
+        document.getElementById('inst-modal-title').textContent = 'Create New Instance';
+        document.getElementById('inst-edit-id').value = '';
+        document.getElementById('inst-name-input').value = '';
+        verDropdown.value = Object.keys(VERSIONS)[0] || '2.1.0';
+        document.getElementById('inst-notes-input').value = '';
+      }
+      instModal.classList.remove('hidden');
+    }
+
+    document.getElementById('new-instance-btn').addEventListener('click', () => openInstanceModal(null));
+    document.getElementById('inst-modal-close').addEventListener('click', () => { window.playLauncherSfx('click'); instModal.classList.add('hidden'); });
+    document.getElementById('instance-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      window.playLauncherSfx('click');
+      const editId = document.getElementById('inst-edit-id').value;
+      const name = document.getElementById('inst-name-input').value.trim();
+      const versionId = document.getElementById('inst-version-select').value;
+      const notes = document.getElementById('inst-notes-input').value.trim();
+
+      if (editId) {
+        const idx = instances.findIndex((i) => i.id === editId);
+        if (idx !== -1) instances[idx] = { ...instances[idx], name, versionId, notes };
+        window.notifyUser(`Updated "${name}"`);
+      } else {
+        const newId = 'inst_' + Date.now();
+        instances.push({ id: newId, name, versionId, notes });
+        switchActiveInstance(newId);
+        window.notifyUser(`Created instance "${name}"`);
+      }
+      saveInstancesList();
+      instModal.classList.add('hidden');
+      await refreshInstancesUI();
     });
 
-    // --- Versions & Saved Instances ---
     async function initVersions() {
       try {
         const res = await fetch(`versions.json?t=${Date.now()}`);
         if (!res.ok) throw new Error('Missing versions.json');
         const list = await res.json();
-        const meta = getInstanceMeta();
-        versionSelect.innerHTML = '';
-        list.forEach((v) => {
-          const c = meta[v.id] || {};
-          VERSIONS[v.id] = { ...v, displayName: c.name || v.name || `IncariClient ${v.id}`, displayNotes: c.notes || v.notes };
-          const opt = document.createElement('option'); opt.value = v.id; opt.textContent = VERSIONS[v.id].displayName;
-          versionSelect.appendChild(opt);
-        });
+        list.forEach((v) => { VERSIONS[v.id] = v; });
+
+        if (instances.length === 0 && list.length > 0) {
+          const first = list[0];
+          instances.push({ id: 'inst_default', name: first.name || `IncariClient ${first.id}`, versionId: first.id, notes: first.notes || '' });
+          saveInstancesList();
+        }
+        if (!instances.some((i) => i.id === activeInstanceId) && instances.length > 0) {
+          activeInstanceId = instances[0].id;
+          localStorage.setItem(ACTIVE_INST_KEY, activeInstanceId);
+        }
+        loadInstanceSave(activeInstanceId);
         playBtn.disabled = false;
-        await refreshVersionState();
+        await refreshInstancesUI();
       } catch (err) { statusText.textContent = `Manifest error: ${err.message}`; }
     }
-    async function refreshVersionState() {
-      const ver = versionSelect.value; const info = VERSIONS[ver]; if (!info) return;
-      document.getElementById('version-title').textContent = info.displayName;
-      document.getElementById('version-notes').textContent = info.displayNotes || `Loaded from /versions/${ver}/`;
-      const cached = await getBuild(ver);
+
+    async function refreshInstancesUI() {
+      instanceSelect.innerHTML = '';
+      instances.forEach((inst) => {
+        const opt = document.createElement('option');
+        opt.value = inst.id;
+        opt.textContent = `${inst.name} (${inst.versionId})`;
+        instanceSelect.appendChild(opt);
+      });
+      instanceSelect.value = activeInstanceId;
+
+      const activeInst = instances.find((i) => i.id === activeInstanceId) || instances[0];
+      if (!activeInst) return;
+      const verInfo = VERSIONS[activeInst.versionId];
+      document.getElementById('version-title').textContent = activeInst.name;
+      document.getElementById('version-notes').textContent = activeInst.notes || verInfo?.notes || `Running IncariClient ${activeInst.versionId}`;
+      document.getElementById('hero-ver-pill').textContent = `Version ${activeInst.versionId}`;
+
+      const cached = await getBuild(activeInst.versionId);
       playBtn.textContent = 'Launch';
-      statusText.textContent = cached ? 'Ready in Saved Instances' : 'Ready to download & launch';
+      statusText.textContent = cached ? `Ready (${activeInst.name})` : `Will download ${activeInst.versionId} on launch`;
       bytesText.textContent = '';
       progressBar.style.width = cached ? '100%' : '0%';
 
-      const cacheList = document.getElementById('cache-list'); cacheList.innerHTML = '';
-      for (const [id, vInfo] of Object.entries(VERSIONS)) {
-        const item = await getBuild(id);
-        const row = document.createElement('div'); row.className = 'info-card'; row.style.marginBottom = '10px';
+      const instListEl = document.getElementById('instance-list');
+      instListEl.innerHTML = '';
+      instances.forEach((inst) => {
+        const isCurrent = inst.id === activeInstanceId;
+        const row = document.createElement('div');
+        row.className = 'info-card';
+        row.style.marginBottom = '10px';
+        if (isCurrent) row.style.borderColor = 'rgba(56, 217, 169, 0.45)';
         row.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <strong>${vInfo.displayName}</strong> <span style="color:var(--muted);font-size:12px;">(${id})</span>
-              <div style="font-size:12px;color:var(--muted);margin-top:3px;">${item ? `${(item.size / 1048576).toFixed(1)} MB saved locally` : 'Not downloaded yet'}</div>
+              <strong>${inst.name}</strong> <span class="brand-badge" style="margin-left:6px;">${inst.versionId}</span>
+              ${isCurrent ? `<span style="font-size:11px;color:var(--accent);margin-left:6px;">● Active</span>` : ''}
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">${inst.notes || 'Isolated local save slot'}</div>
             </div>
             <div>
-              <button class="btn-small" style="margin:0;" onclick="editInstance('${id}')">Edit</button>
-              ${item ? `<button class="btn-small" style="margin:0;color:#f85149;" onclick="removeCached('${id}')">Delete</button>` : ''}
+              ${!isCurrent ? `<button class="btn-small" style="margin:0;" onclick="selectInstanceCard('${inst.id}')">Select</button>` : ''}
+              <button class="btn-small" style="margin:0;" onclick="openInstanceModal('${inst.id}')">Edit</button>
+              <button class="btn-small" style="margin:0;" onclick="exportInstSave('${inst.id}')">Export Save</button>
+              <button class="btn-small" style="margin:0;" onclick="triggerImportInstSave('${inst.id}')">Import Save</button>
+              ${instances.length > 1 ? `<button class="btn-small" style="margin:0;color:#f85149;" onclick="deleteInstance('${inst.id}')">Delete</button>` : ''}
             </div>
-          </div>
-        `;
+          </div>`;
+        instListEl.appendChild(row);
+      });
+
+      const cacheList = document.getElementById('cache-list');
+      cacheList.innerHTML = '';
+      for (const [id, vInfo] of Object.entries(VERSIONS)) {
+        const item = await getBuild(id);
+        const row = document.createElement('div');
+        row.className = 'info-card';
+        row.style.marginBottom = '8px';
+        row.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong>${vInfo.name || id}</strong>
+              <div style="font-size:12px;color:var(--muted);">${item ? `${(item.size / 1048576).toFixed(1)} MB cached in browser` : 'Not downloaded yet'}</div>
+            </div>
+            ${item ? `<button class="btn-small" style="margin:0;color:#f85149;" onclick="removeCached('${id}')">Clear Cache</button>` : ''}
+          </div>`;
         cacheList.appendChild(row);
       }
     }
-
-    window.editInstance = async (ver) => {
+    window.openInstanceModal = openInstanceModal;
+    window.selectInstanceCard = async (id) => { window.playLauncherSfx('click'); switchActiveInstance(id); await refreshInstancesUI(); };
+    window.deleteInstance = async (id) => {
+      if (instances.length <= 1) return;
       window.playLauncherSfx('click');
-      const info = VERSIONS[ver];
-      const newName = prompt('Instance Display Name:', info.displayName); if (newName === null) return;
-      const newNotes = prompt('Instance Notes:', info.displayNotes || '');
-      const meta = getInstanceMeta();
-      meta[ver] = { name: newName.trim() || info.name, notes: newNotes !== null ? newNotes.trim() : info.notes };
-      saveInstanceMeta(meta);
-      await initVersions(); versionSelect.value = ver; await refreshVersionState();
+      instances = instances.filter((i) => i.id !== id);
+      localStorage.removeItem(`__incari_inst_save_${id}`);
+      saveInstancesList();
+      if (activeInstanceId === id) switchActiveInstance(instances[0].id);
+      window.notifyUser('Deleted instance');
+      await refreshInstancesUI();
     };
+    window.exportInstSave = (id) => {
+      window.playLauncherSfx('click');
+      if (id === activeInstanceId) snapshotInstanceSave(id);
+      const inst = instances.find((i) => i.id === id);
+      const raw = localStorage.getItem(`__incari_inst_save_${id}`) || '{}';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+      a.download = `${(inst?.name || id).replace(/\s+/g, '_')}_save.json`;
+      a.click();
+    };
+    window.triggerImportInstSave = (id) => {
+      window.playLauncherSfx('click');
+      importingInstanceId = id;
+      document.getElementById('import-file-input').click();
+    };
+    document.getElementById('import-file-input').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if (!f || !importingInstanceId) return;
+      const txt = await f.text(); JSON.parse(txt);
+      localStorage.setItem(`__incari_inst_save_${importingInstanceId}`, txt);
+      if (importingInstanceId === activeInstanceId) loadInstanceSave(importingInstanceId);
+      window.notifyUser('Imported instance save');
+      e.target.value = '';
+    });
     window.removeCached = async (ver) => {
       window.playLauncherSfx('click');
-      await deleteBuild(ver); window.notifyUser(`Deleted saved instance ${ver}`); await refreshVersionState();
+      await deleteBuild(ver); window.notifyUser(`Cleared cache for ${ver}`); await refreshInstancesUI();
     };
-    versionSelect.addEventListener('change', () => { window.playLauncherSfx('click'); refreshVersionState(); });
+
+    instanceSelect.addEventListener('change', async () => {
+      window.playLauncherSfx('click');
+      switchActiveInstance(instanceSelect.value);
+      await refreshInstancesUI();
+    });
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('mouseenter', () => { if (!btn.classList.contains('active')) window.playLauncherSfx('hover'); });
@@ -946,7 +1021,9 @@
     playBtn.addEventListener('click', async () => {
       playBtn.disabled = true;
       window.playLauncherSfx('launch');
-      const ver = versionSelect.value; const info = VERSIONS[ver];
+      const activeInst = instances.find((i) => i.id === activeInstanceId) || instances[0];
+      const ver = activeInst.versionId;
+      const info = VERSIONS[ver];
       try {
         let htmlBlob = await getBuild(ver);
         if (!htmlBlob) {
@@ -968,18 +1045,18 @@
             }
             return new Blob(chunks);
           }));
-          statusText.textContent = 'Saving instance...';
+          statusText.textContent = 'Saving version cache...';
           htmlBlob = new Blob(partBlobs, { type: 'text/html;charset=utf-8' });
-          await saveBuild(ver, htmlBlob); await refreshVersionState();
+          await saveBuild(ver, htmlBlob); await refreshInstancesUI();
         }
 
         const fullHtml = await htmlBlob.text();
-        const bridge = `<script>window.__INCARI_PROFILE__ = ${JSON.stringify(currentProfile)};<\/script>`;
+        const bridge = `<script>window.__INCARI_INSTANCE__ = ${JSON.stringify(activeInst.name)};<\/script>`;
         if (settings.newTab) {
           const url = URL.createObjectURL(new Blob([bridge + fullHtml], { type: 'text/html;charset=utf-8' }));
           window.open(url, '_blank');
-          statusText.textContent = `Launched ${info.displayName} in new tab`;
-          window.notifyUser(`Launched ${info.displayName} in a new tab`);
+          statusText.textContent = `Launched ${activeInst.name} in new tab`;
+          window.notifyUser(`Launched ${activeInst.name} in a new tab`);
         } else {
           document.open(); document.write(bridge + fullHtml); document.close();
         }
