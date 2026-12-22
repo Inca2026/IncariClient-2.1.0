@@ -85,7 +85,6 @@
     document.getElementById("account-role-label").textContent = "Incari Account";
     document.getElementById("settings-account-label").textContent = `Signed in as ${username}`;
     document.getElementById("settings-auth-btn").textContent = "Sign Out of Incari";
-    if (window.setLauncherProfile) window.setLauncherProfile(username);
     loadFriends();
   }
 
@@ -97,7 +96,6 @@
     document.getElementById("account-role-label").textContent = "Guest Mode";
     document.getElementById("settings-account-label").textContent = "Currently in Guest Mode";
     document.getElementById("settings-auth-btn").textContent = "Sign In to Incari";
-    if (window.setLauncherProfile) window.setLauncherProfile("Guest");
     renderSocialDashboard();
   }
   async function loadFriends() {
@@ -226,7 +224,6 @@
     const pillCount = document.getElementById("drawer-pill-count");
     if (pillCount) pillCount.textContent = onlineFriends.length;
 
-    // Right Collapsible Drawer: ONLY Online Friends
     const sideList = document.getElementById("friends-list");
     sideList.innerHTML = onlineFriends.length ? onlineFriends.map((f) => {
       const conv = state.conversations.get(f.fid) || { unread: 0 };
@@ -247,7 +244,6 @@
       `;
     }).join("") : `<div style="font-size:12px;color:var(--muted);padding:6px 4px;">${state.signedIn ? "No friends currently online" : "Sign in to see online friends"}</div>`;
 
-    // Main Dashboard Social Tab: All Friends + Requests
     const dashFriends = document.getElementById("dash-friends-list");
     if (!dashFriends) return;
 
