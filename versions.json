@@ -10,7 +10,7 @@
     "id": "tuff-wasm",
     "name": "Tuffclient WASM (Latest)",
     "notes": "Minecraft 1.12.2 WASM with some extra stuff.",
-    "parts": 0
+    "parts": 2
   }
 
 ]
