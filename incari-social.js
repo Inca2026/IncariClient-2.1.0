@@ -12,6 +12,7 @@
     greeted: false,
     signedIn: false,
     guestMode: false,
+    username: "Guest",
     nextId: 1,
     pending: new Map(),
     session: JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"),
@@ -32,6 +33,17 @@
     });
   }
 
+  window.syncPlaylistsToCloud = async (playlistsObj) => {
+    if (!state.signedIn || !state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+    const cloudSafe = {};
+    for (const [plName, tracks] of Object.entries(playlistsObj)) {
+      cloudSafe[plName] = tracks.filter((t) => t.type !== "local");
+    }
+    try {
+      await sendReq("profile", { playlists: cloudSafe });
+    } catch {}
+  };
+
   function connect() {
     if (state.ws && state.ws.readyState <= 1) return;
     const ws = new WebSocket(WS_URL);
@@ -46,6 +58,9 @@
         updateConnBadge(true);
         if (state.session?.token) {
           const res = await sendReq("resume", { token: state.session.token });
+          if (res.account?.profile?.playlists && window.mergeCloudPlaylists) {
+            window.mergeCloudPlaylists(res.account.profile.playlists);
+          }
           onSignedIn(res.account?.username || state.session.username);
         }
       } catch { ws.close(); }
@@ -69,7 +84,6 @@
       setTimeout(connect, 2500);
     };
   }
-
   function updateConnBadge(ok) {
     const el = document.getElementById("incari-net-status");
     if (el) el.textContent = ok ? "Connected to Incari" : "Reconnecting...";
@@ -80,9 +94,10 @@
   function onSignedIn(username) {
     state.signedIn = true;
     state.guestMode = false;
+    state.username = username;
     document.getElementById("auth-overlay")?.classList.add("hidden");
     document.getElementById("signed-in-user").textContent = username;
-    document.getElementById("account-role-label").textContent = "Incari Account";
+    document.getElementById("account-role-label").textContent = "Incari Account (Playlists Synced)";
     document.getElementById("settings-account-label").textContent = `Signed in as ${username}`;
     document.getElementById("settings-auth-btn").textContent = "Sign Out of Incari";
     loadFriends();
@@ -91,6 +106,7 @@
   function enterGuestMode() {
     state.signedIn = false;
     state.guestMode = true;
+    state.username = "Guest";
     document.getElementById("auth-overlay")?.classList.add("hidden");
     document.getElementById("signed-in-user").textContent = "Guest";
     document.getElementById("account-role-label").textContent = "Guest Mode";
@@ -98,6 +114,7 @@
     document.getElementById("settings-auth-btn").textContent = "Sign In to Incari";
     renderSocialDashboard();
   }
+
   async function loadFriends() {
     const res = await sendReq("friends");
     state.friends.clear();
@@ -108,7 +125,8 @@
         username: f.username,
         displayName: f.displayName || f.profile?.displayName || f.username,
         online: Boolean(f.online),
-        server: f.server || null
+        server: f.server || null,
+        score: (f.online ? 100 : 10) + (f.server ? 50 : 0)
       });
       if (!state.conversations.has(f.fid)) {
         state.conversations.set(f.fid, { messages: [], unread: f.unread || 0, loaded: false });
@@ -126,7 +144,8 @@
         username: f.username,
         displayName: f.displayName || f.profile?.displayName || f.username,
         online: Boolean(f.online),
-        server: f.server || null
+        server: f.server || null,
+        score: (f.online ? 100 : 10) + (f.server ? 50 : 0)
       });
       renderSocialDashboard();
     } else if (msg.t === "request" && msg.rid) {
@@ -154,7 +173,6 @@
       signOutLocal();
     }
   }
-
   function signOutLocal() {
     state.signedIn = false;
     state.session = null;
@@ -183,7 +201,8 @@
 
     const f = state.friends.get(fid);
     const label = f ? f.displayName : "Direct Message";
-    document.querySelectorAll(".dm-peer-label").forEach((el) => (el.textContent = label));
+    const peerEl = document.getElementById("dm-peer-label");
+    if (peerEl) peerEl.textContent = label;
 
     if (!conv.loaded) {
       const res = await sendReq("history", { fid });
@@ -202,47 +221,59 @@
     if (action === "accept" && res.friend) {
       const f = res.friend;
       state.friends.set(f.fid, {
-        fid: f.fid,
-        username: f.username,
+        fid: f.fid, username: f.username,
         displayName: f.displayName || f.username,
-        online: Boolean(f.online),
-        server: f.server || null
+        online: Boolean(f.online), server: f.server || null,
+        score: (f.online ? 100 : 10) + (f.server ? 50 : 0)
       });
     }
     renderSocialDashboard();
   };
+
   function escapeText(str) {
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
+  function renderLeaderboard() {
+    const lbList = document.getElementById("leaderboard-list");
+    if (!lbList) return;
+
+    const entries = [
+      { name: state.username, online: true, server: "In Launcher", score: 120, isMe: true },
+      ...Array.from(state.friends.values()).map((f) => ({
+        name: f.displayName,
+        online: f.online,
+        server: f.server || (f.online ? "Online" : "Offline"),
+        score: f.score || 10,
+        isMe: false
+      }))
+    ].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+
+    lbList.innerHTML = entries.map((p, idx) => {
+      const rankBadge = idx === 0 ? "#1" : idx === 1 ? "#2" : idx === 2 ? "#3" : `#${idx + 1}`;
+      const rankColor = idx === 0 ? "var(--accent)" : idx === 1 ? "#60a5fa" : idx === 2 ? "#fbbf24" : "var(--muted)";
+      return `
+        <div class="lb-row" style="${p.isMe ? "border-color:rgba(56,217,169,0.35);background:rgba(56,217,169,0.06);" : ""}">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span style="font-weight:800;font-size:12px;color:${rankColor};width:24px;">${rankBadge}</span>
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <span class="dot" style="background:${p.online ? "var(--accent)" : "#5c6675"};"></span>${escapeText(p.name)} ${p.isMe ? "(You)" : ""}
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-left:14px;">${escapeText(p.server)}</div>
+            </div>
+          </div>
+          <span style="font-size:11px;font-weight:700;color:var(--muted);">${p.score} pts</span>
+        </div>
+      `;
+    }).join("");
+  }
   function renderSocialDashboard() {
+    renderLeaderboard();
+
     const onlineFriends = Array.from(state.friends.values()).filter((f) => f.online);
     const offlineFriends = Array.from(state.friends.values()).filter((f) => !f.online);
     const allSorted = [...onlineFriends, ...offlineFriends];
-
-    document.getElementById("online-count").textContent = onlineFriends.length;
-    const pillCount = document.getElementById("drawer-pill-count");
-    if (pillCount) pillCount.textContent = onlineFriends.length;
-
-    const sideList = document.getElementById("friends-list");
-    sideList.innerHTML = onlineFriends.length ? onlineFriends.map((f) => {
-      const conv = state.conversations.get(f.fid) || { unread: 0 };
-      const activeClass = state.selectedFid === f.fid ? "active" : "";
-      return `
-        <div class="friend-item ${activeClass}" onclick="window.openFriendChat('${f.fid}')">
-          <div style="min-width:0;">
-            <div style="font-weight:600;display:flex;align-items:center;gap:6px;">
-              <span class="dot"></span>${escapeText(f.displayName)}
-              ${conv.unread > 0 ? `<span class="brand-badge">${conv.unread}</span>` : ""}
-            </div>
-            <div style="font-size:11px;color:var(--muted);margin-left:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              ${escapeText(f.server || "In Launcher")}
-            </div>
-          </div>
-          ${f.server ? `<button class="btn-small" style="margin:0;padding:4px 6px;" title="Copy Server: ${escapeText(f.server)}" onclick="event.stopPropagation(); window.copyServerIP('${f.server.replace(/'/g, "\\'")}', this)">${COPY_SVG}</button>` : ""}
-        </div>
-      `;
-    }).join("") : `<div style="font-size:12px;color:var(--muted);padding:6px 4px;">${state.signedIn ? "No friends currently online" : "Sign in to see online friends"}</div>`;
 
     const dashFriends = document.getElementById("dash-friends-list");
     if (!dashFriends) return;
@@ -293,34 +324,19 @@
 
   function renderChatMessages() {
     const conv = state.conversations.get(state.selectedFid) || { messages: [] };
-    const html = conv.messages.map((m) => `
+    const box = document.getElementById("dm-chat-log");
+    if (!box) return;
+    box.innerHTML = conv.messages.map((m) => `
       <div class="chat-msg" style="align-self:${m.mine ? "flex-end" : "flex-start"};background:${m.mine ? "rgba(56, 217, 169, 0.14)" : "rgba(255,255,255,0.04)"};border:1px solid ${m.mine ? "rgba(56, 217, 169, 0.3)" : "var(--border)"};max-width:82%;">
         <div>${escapeText(m.text)}</div>
       </div>
     `).join("");
-
-    ["dm-chat-log", "drawer-chat-log"].forEach((id) => {
-      const box = document.getElementById(id);
-      if (box) {
-        box.innerHTML = html;
-        box.scrollTop = box.scrollHeight;
-      }
-    });
-  }
-
-  async function submitChatText(inputEl) {
-    const text = inputEl.value.trim();
-    if (!text || !state.selectedFid) return;
-    inputEl.value = "";
-    if (window.playLauncherSfx) window.playLauncherSfx("send");
-    const conv = state.conversations.get(state.selectedFid);
-    conv.messages.push({ mine: true, text, at: Date.now() });
-    renderChatMessages();
-    await sendReq("send", { fid: state.selectedFid, text });
+    box.scrollTop = box.scrollHeight;
   }
 
   window.addEventListener("DOMContentLoaded", () => {
     connect();
+    renderLeaderboard();
 
     document.getElementById("incari-login-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -334,6 +350,9 @@
         const canonical = res.account?.username || u;
         state.session = { username: canonical, token: res.token };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.session));
+        if (res.account?.profile?.playlists && window.mergeCloudPlaylists) {
+          window.mergeCloudPlaylists(res.account.profile.playlists);
+        }
         onSignedIn(canonical);
         if (window.notifyUser) window.notifyUser(`Signed in as ${canonical}`, "info");
       } catch (err) {
@@ -369,14 +388,17 @@
       } catch (err) { alert(`Could not add friend: ${err.message}`); }
     });
 
-    document.getElementById("dm-chat-form")?.addEventListener("submit", (e) => {
+    document.getElementById("dm-chat-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      submitChatText(document.getElementById("dm-chat-input"));
-    });
-
-    document.getElementById("drawer-chat-form")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      submitChatText(document.getElementById("drawer-chat-input"));
+      const input = document.getElementById("dm-chat-input");
+      const text = input.value.trim();
+      if (!text || !state.selectedFid) return;
+      input.value = "";
+      if (window.playLauncherSfx) window.playLauncherSfx("send");
+      const conv = state.conversations.get(state.selectedFid);
+      conv.messages.push({ mine: true, text, at: Date.now() });
+      renderChatMessages();
+      await sendReq("send", { fid: state.selectedFid, text });
     });
   });
 })();
