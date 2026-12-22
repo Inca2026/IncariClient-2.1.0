@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loading Application...</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --accent-glow: rgba(47, 129, 247, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .loader-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+    #status {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    #percent {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #21262d;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1f6feb, #58a6ff);
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.12s ease-out;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="loader-box">
+    <div class="header">
+      <span id="status">Checking local cache...</span>
+      <span id="percent">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="bar"></div>
+    </div>
+    <div class="meta">
+      <span id="bytes">0.0 / 136.3 MB</span>
+      <span id="source">Initializing</span>
+    </div>
+    <div class="actions">
+      <button id="clear-cache" title="Force re-download">Clear Cache</button>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      // Change this version string whenever you deploy an updated build
+      CACHE_VERSION: 'v1.0.0',
+      DB_NAME: 'AppBundleCache',
+      STORE_NAME: 'bundles',
+      // Exact filenames in order
+      PARTS: [
+        'part1.txt',
+        'part2.txt',
+        'part3.txt',
+        'part4.txt',
+        'part5.txt',
+        'part6.txt',
+        'part7.txt'
+      ],
+      // Fallback total size in bytes (~136.29 MB) if Content-Length header is omitted
+      ESTIMATED_TOTAL_BYTES: 142910423
+    };
+
+    const ui = {
+      status: document.getElementById('status'),
+      percent: document.getElementById('percent'),
+      bar: document.getElementById('bar'),
+      bytes: document.getElementById('bytes'),
+      source: document.getElementById('source'),
+      clearBtn: document.getElementById('clear-cache')
+    };
+
+    function updateProgress(loaded, total, statusText) {
+      if (statusText) ui.status.textContent = statusText;
+      const pct = Math.min(100, Math.round((loaded / total) * 100));
+      ui.bar.style.width = `${pct}%`;
+      ui.percent.textContent = `${pct}%`;
+      const loadedMB = (loaded / (1024 * 1024)).toFixed(1);
+      const totalMB = (total / (1024 * 1024)).toFixed(1);
+      ui.bytes.textContent = `${loadedMB} / ${totalMB} MB`;
+    }
+
+    // --- IndexedDB Helpers ---
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(CONFIG.DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(CONFIG.STORE_NAME)) {
+            db.createObjectStore(CONFIG.STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getCachedBlob(key) {
+      try {
+        const db = await openDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(CONFIG.STORE_NAME, 'readonly');
+          const req = tx.objectStore(CONFIG.STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function setCachedBlob(key, blob) {
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(CONFIG.STORE_NAME, 'readwrite');
+          const store = tx.objectStore(CONFIG.STORE_NAME);
+          store.clear(); // Remove older versions to save disk space
+          const req = store.put(blob, key);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        console.warn('Cache write skipped (storage full or private browsing):', e);
+      }
+    }
+
+    ui.clearBtn.addEventListener('click', async () => {
+      indexedDB.deleteDatabase(CONFIG.DB_NAME);
+      location.reload();
+    });
+
+    // --- Parallel Chunk Downloader with Stream Progress ---
+    async function downloadAllParts() {
+      ui.source.textContent = 'Cloudflare Edge';
+      ui.status.textContent = 'Downloading assets...';
+
+      const responses = await Promise.all(
+        CONFIG.PARTS.map(async (file) => {
+          const res = await fetch(encodeURI(file));
+          if (!res.ok) throw new Error(`HTTP ${res.status} on ${file}`);
+          return res;
+        })
+      );
+
+      // Calculate exact total size from headers if available
+      let totalBytes = 0;
+      let hasAllLengths = true;
+      for (const res of responses) {
+        const len = Number(res.headers.get('Content-Length'));
+        if (len > 0) totalBytes += len;
+        else hasAllLengths = false;
+      }
+      if (!hasAllLengths) totalBytes = CONFIG.ESTIMATED_TOTAL_BYTES;
+
+      let loadedBytes = 0;
+
+      // Read all 7 streams concurrently while preserving exact array order
+      const partBuffers = await Promise.all(
+        responses.map(async (res) => {
+          const reader = res.body.getReader();
+          const subChunks = [];
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            subChunks.push(value);
+            loadedBytes += value.byteLength;
+            updateProgress(loadedBytes, totalBytes);
+          }
+          return new Blob(subChunks);
+        })
+      );
+
+      updateProgress(totalBytes, totalBytes, 'Saving to local cache...');
+      const combinedBlob = new Blob(partBuffers, { type: 'text/html;charset=utf-8' });
+      await setCachedBlob(CONFIG.CACHE_VERSION, combinedBlob);
+      return combinedBlob;
+    }
+
+    // --- Main Boot Sequence ---
+    async function boot() {
+      try {
+        let htmlBlob = await getCachedBlob(CONFIG.CACHE_VERSION);
+
+        if (htmlBlob) {
+          ui.source.textContent = 'Local Cache (Instant)';
+          updateProgress(htmlBlob.size, htmlBlob.size, 'Loaded from cache!');
+        } else {
+          htmlBlob = await downloadAllParts();
+        }
+
+        ui.status.textContent = 'Launching...';
+        const fullHtml = await htmlBlob.text();
+
+        // Replace loader document with the decoded application
+        document.open();
+        document.write(fullHtml);
+        document.close();
+      } catch (err) {
+        ui.status.textContent = 'Load Failed';
+        ui.source.textContent = err.message;
+        ui.bar.style.background = '#f85149';
+        console.error(err);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
