@@ -232,8 +232,8 @@
       color: #071419;
       border: none;
       border-radius: 8px;
-      padding: 9px 15px;
-      font-size: 13px;
+      padding: 8px 14px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s, transform 0.1s;
@@ -255,7 +255,7 @@
     }
     .btn-small:hover { border-color: rgba(56, 217, 169, 0.5); color: var(--accent); background: rgba(56, 217, 169, 0.06); }
 
-    /* Centered Full-Width Launch Dock */
+    /* Centered Full-Width Version Launch Dock */
     .launch-bar-wrap { padding: 0 44px 22px; max-width: 1240px; width: 100%; margin: 0 auto; }
     .launch-bar {
       background: rgba(15, 21, 30, 0.94);
@@ -419,7 +419,7 @@
         <input type="hidden" id="inst-edit-id" />
         <div>
           <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:5px;">INSTANCE NAME</label>
-          <input id="inst-name-input" type="text" placeholder="e.g., Survival SMP or PvP Profile" required />
+          <input id="inst-name-input" type="text" placeholder="e.g., Survival SMP or Experimental Build" required />
         </div>
         <div>
           <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:5px;">GAME VERSION</label>
@@ -492,22 +492,22 @@
           <p id="version-notes">Full offline client build.</p>
           <div class="meta-pills">
             <span class="meta-pill" id="hero-ver-pill">Version 2.1.0</span>
-            <span class="meta-pill">Isolated Instance Save</span>
+            <span class="meta-pill">Standard Release Save</span>
             <span class="meta-pill">IndexedDB Local Cache</span>
           </div>
         </div>
         <div class="card-grid">
           <div class="info-card">
-            <h3>Isolated Instance Saves</h3>
-            <p>Each instance keeps its own separate client settings, keybinds, and server list—even if two instances share the same game version.</p>
+            <h3>Direct Version Launch</h3>
+            <p>Select any official IncariClient release at the bottom and click Launch to jump straight into the standard build.</p>
+          </div>
+          <div class="info-card">
+            <h3>Experimental Instances</h3>
+            <p>Want separate worlds, keybinds, or test profiles? Open <strong>Saved Instances</strong> from the left menu to create and launch isolated instances.</p>
           </div>
           <div class="info-card">
             <h3>Edge Navigation & Chat</h3>
-            <p>Hover the left edge to switch tabs or the right edge to view online friends, copy active server IPs, and send direct messages.</p>
-          </div>
-          <div class="info-card">
-            <h3>Multi-Tab Play</h3>
-            <p>Launching opens your selected instance in a dedicated browser tab by default so your launcher stays ready in the background.</p>
+            <p>Hover the right edge anytime to view online friends, copy active server IPs, and send direct messages.</p>
           </div>
         </div>
       </section>
@@ -517,7 +517,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
             <div>
               <h1>Saved Instances</h1>
-              <p>Create custom instances with isolated saves, edit names/versions in-app, or manage downloaded version caches.</p>
+              <p>Create isolated experimental instances with separate worlds & settings, and launch them directly from here.</p>
             </div>
             <button type="button" class="btn-primary" id="new-instance-btn">+ New Instance</button>
           </div>
@@ -608,12 +608,12 @@
     <div class="launch-bar-wrap">
       <footer class="launch-bar">
         <div>
-          <label style="font-size:10px; color:var(--muted); display:block; margin-bottom:4px; letter-spacing:0.5px;">INSTANCE</label>
-          <select id="instance-select"></select>
+          <label style="font-size:10px; color:var(--muted); display:block; margin-bottom:4px; letter-spacing:0.5px;">VERSION</label>
+          <select id="version-select"></select>
         </div>
         <div class="progress-wrap">
           <div class="progress-labels">
-            <span id="status-text">Loading instances...</span>
+            <span id="status-text">Loading versions...</span>
             <span id="bytes-text"></span>
           </div>
           <div class="track"><div class="fill" id="progress-bar"></div></div>
@@ -647,11 +647,10 @@
     const DB_NAME = 'IncariLauncherDB';
     const STORE_NAME = 'builds';
     const INSTANCES_KEY = '__incari_custom_instances__';
-    const ACTIVE_INST_KEY = '__incari_active_instance_id__';
     const SETTINGS_KEY = '__incari_launcher_settings__';
     const TUT_DONE_KEY = '__incari_tutorial_seen__';
 
-    const instanceSelect = document.getElementById('instance-select');
+    const versionSelect = document.getElementById('version-select');
     const playBtn = document.getElementById('play-btn');
     const statusText = document.getElementById('status-text');
     const bytesText = document.getElementById('bytes-text');
@@ -737,12 +736,13 @@
     pill.addEventListener('mouseenter', openDrawer);
     drawer.addEventListener('mouseenter', () => clearTimeout(closeDrawerTimer));
     drawer.addEventListener('mouseleave', scheduleCloseDrawer);
+
     // --- Startup Tutorial ---
     const TUT_STEPS = [
-      { title: 'Welcome to Incari Launcher', body: 'Manage multiple custom IncariClient instances, chat with online friends, and keep isolated game saves in one clean workspace.' },
-      { title: 'Custom Saved Instances', body: 'Open Saved Instances from the left menu to create multiple profiles of the same version—each with its own isolated settings and server list.' },
+      { title: 'Welcome to Incari Launcher', body: 'Select any official IncariClient version at the bottom to jump straight in, or create isolated experimental instances.' },
+      { title: 'Saved Instances for Experiments', body: 'Open Saved Instances from the left menu to create custom instances—each with completely separate worlds, keybinds, and server lists.' },
       { title: 'Hover Edge Chat & Server Copy', body: 'Move your cursor to the right edge anytime to view online friends, copy active server IPs, and send direct messages.' },
-      { title: 'Multi-Tab Play & Settings', body: 'Clicking Launch opens your selected instance in a new tab by default. Customize launch behavior and sound effects in Settings.' }
+      { title: 'Multi-Tab Play & Settings', body: 'Clicking Launch opens your game in a new tab by default. Customize launch behavior and sound effects in Settings.' }
     ];
     let tutIndex = 0;
     const tutOverlay = document.getElementById('tutorial-overlay');
@@ -764,8 +764,7 @@
     document.getElementById('tut-skip-btn').addEventListener('click', () => { localStorage.setItem(TUT_DONE_KEY, '1'); tutOverlay.classList.add('hidden'); });
     document.getElementById('replay-tut-btn').addEventListener('click', startTutorial);
     if (!localStorage.getItem(TUT_DONE_KEY)) startTutorial();
-
-    // --- IndexedDB & Per-Instance Save Isolation ---
+    // --- IndexedDB & Custom Instances ---
     function getVersionFiles(verId, count) {
       if (!count || count <= 0) return [`versions/${verId}/index.html`];
       return Array.from({ length: count }, (_, i) => `versions/${verId}/part${i + 1}`);
@@ -792,45 +791,16 @@
     }
 
     let instances = JSON.parse(localStorage.getItem(INSTANCES_KEY) || '[]');
-    let activeInstanceId = localStorage.getItem(ACTIVE_INST_KEY) || '';
     let importingInstanceId = null;
-
     function saveInstancesList() { localStorage.setItem(INSTANCES_KEY, JSON.stringify(instances)); }
-    function snapshotInstanceSave(instId) {
-      if (!instId) return;
-      const data = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k.startsWith('__incari_') && k !== 'incari_chat_session_v1') data[k] = localStorage.getItem(k);
-      }
-      localStorage.setItem(`__incari_inst_save_${instId}`, JSON.stringify(data));
-    }
-    function loadInstanceSave(instId) {
-      const rm = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k.startsWith('__incari_') && k !== 'incari_chat_session_v1') rm.push(k);
-      }
-      rm.forEach((k) => localStorage.removeItem(k));
-      const raw = localStorage.getItem(`__incari_inst_save_${instId}`);
-      if (raw) Object.entries(JSON.parse(raw)).forEach(([k, v]) => localStorage.setItem(k, v));
-    }
-    function switchActiveInstance(newId) {
-      if (activeInstanceId && activeInstanceId !== newId) snapshotInstanceSave(activeInstanceId);
-      activeInstanceId = newId;
-      localStorage.setItem(ACTIVE_INST_KEY, activeInstanceId);
-      loadInstanceSave(activeInstanceId);
-    }
-    // --- Built-In Create/Edit Instance Modal ---
+
     const instModal = document.getElementById('instance-modal');
     function openInstanceModal(editId = null) {
       window.playLauncherSfx('click');
       const verDropdown = document.getElementById('inst-version-select');
       verDropdown.innerHTML = Object.values(VERSIONS).map((v) => `<option value="${v.id}">${v.name || v.id} (${v.id})</option>`).join('');
-
       if (editId) {
-        const inst = instances.find((i) => i.id === editId);
-        if (!inst) return;
+        const inst = instances.find((i) => i.id === editId); if (!inst) return;
         document.getElementById('inst-modal-title').textContent = 'Edit Instance';
         document.getElementById('inst-edit-id').value = inst.id;
         document.getElementById('inst-name-input').value = inst.name;
@@ -840,7 +810,7 @@
         document.getElementById('inst-modal-title').textContent = 'Create New Instance';
         document.getElementById('inst-edit-id').value = '';
         document.getElementById('inst-name-input').value = '';
-        verDropdown.value = Object.keys(VERSIONS)[0] || '2.1.0';
+        verDropdown.value = versionSelect.value || Object.keys(VERSIONS)[0] || '2.1.0';
         document.getElementById('inst-notes-input').value = '';
       }
       instModal.classList.remove('hidden');
@@ -855,20 +825,17 @@
       const name = document.getElementById('inst-name-input').value.trim();
       const versionId = document.getElementById('inst-version-select').value;
       const notes = document.getElementById('inst-notes-input').value.trim();
-
       if (editId) {
         const idx = instances.findIndex((i) => i.id === editId);
         if (idx !== -1) instances[idx] = { ...instances[idx], name, versionId, notes };
         window.notifyUser(`Updated "${name}"`);
       } else {
-        const newId = 'inst_' + Date.now();
-        instances.push({ id: newId, name, versionId, notes });
-        switchActiveInstance(newId);
+        instances.push({ id: 'inst_' + Date.now(), name, versionId, notes });
         window.notifyUser(`Created instance "${name}"`);
       }
       saveInstancesList();
       instModal.classList.add('hidden');
-      await refreshInstancesUI();
+      await refreshUI();
     });
 
     async function initVersions() {
@@ -876,67 +843,51 @@
         const res = await fetch(`versions.json?t=${Date.now()}`);
         if (!res.ok) throw new Error('Missing versions.json');
         const list = await res.json();
-        list.forEach((v) => { VERSIONS[v.id] = v; });
-
-        if (instances.length === 0 && list.length > 0) {
-          const first = list[0];
-          instances.push({ id: 'inst_default', name: first.name || `IncariClient ${first.id}`, versionId: first.id, notes: first.notes || '' });
-          saveInstancesList();
-        }
-        if (!instances.some((i) => i.id === activeInstanceId) && instances.length > 0) {
-          activeInstanceId = instances[0].id;
-          localStorage.setItem(ACTIVE_INST_KEY, activeInstanceId);
-        }
-        loadInstanceSave(activeInstanceId);
+        versionSelect.innerHTML = '';
+        list.forEach((v) => {
+          VERSIONS[v.id] = v;
+          const opt = document.createElement('option');
+          opt.value = v.id;
+          opt.textContent = v.name || `IncariClient ${v.id}`;
+          versionSelect.appendChild(opt);
+        });
         playBtn.disabled = false;
-        await refreshInstancesUI();
+        await refreshUI();
       } catch (err) { statusText.textContent = `Manifest error: ${err.message}`; }
     }
 
-    async function refreshInstancesUI() {
-      instanceSelect.innerHTML = '';
-      instances.forEach((inst) => {
-        const opt = document.createElement('option');
-        opt.value = inst.id;
-        opt.textContent = `${inst.name} (${inst.versionId})`;
-        instanceSelect.appendChild(opt);
-      });
-      instanceSelect.value = activeInstanceId;
+    async function refreshUI() {
+      const ver = versionSelect.value;
+      const vInfo = VERSIONS[ver];
+      if (!vInfo) return;
+      document.getElementById('version-title').textContent = vInfo.name || `IncariClient ${ver}`;
+      document.getElementById('version-notes').textContent = vInfo.notes || `Official release ${ver}`;
+      document.getElementById('hero-ver-pill').textContent = `Version ${ver}`;
 
-      const activeInst = instances.find((i) => i.id === activeInstanceId) || instances[0];
-      if (!activeInst) return;
-      const verInfo = VERSIONS[activeInst.versionId];
-      document.getElementById('version-title').textContent = activeInst.name;
-      document.getElementById('version-notes').textContent = activeInst.notes || verInfo?.notes || `Running IncariClient ${activeInst.versionId}`;
-      document.getElementById('hero-ver-pill').textContent = `Version ${activeInst.versionId}`;
-
-      const cached = await getBuild(activeInst.versionId);
+      const cached = await getBuild(ver);
       playBtn.textContent = 'Launch';
-      statusText.textContent = cached ? `Ready (${activeInst.name})` : `Will download ${activeInst.versionId} on launch`;
+      statusText.textContent = cached ? `Ready (${vInfo.name || ver})` : `Will download ${ver} on launch`;
       bytesText.textContent = '';
       progressBar.style.width = cached ? '100%' : '0%';
 
       const instListEl = document.getElementById('instance-list');
-      instListEl.innerHTML = '';
+      instListEl.innerHTML = instances.length ? '' : `<div class="info-card" style="color:var(--muted);font-size:13px;">No custom instances yet. Click <strong>+ New Instance</strong> to create an isolated save profile for experimenting.</div>`;
       instances.forEach((inst) => {
-        const isCurrent = inst.id === activeInstanceId;
         const row = document.createElement('div');
         row.className = 'info-card';
         row.style.marginBottom = '10px';
-        if (isCurrent) row.style.borderColor = 'rgba(56, 217, 169, 0.45)';
         row.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
               <strong>${inst.name}</strong> <span class="brand-badge" style="margin-left:6px;">${inst.versionId}</span>
-              ${isCurrent ? `<span style="font-size:11px;color:var(--accent);margin-left:6px;">● Active</span>` : ''}
-              <div style="font-size:12px;color:var(--muted);margin-top:4px;">${inst.notes || 'Isolated local save slot'}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">${inst.notes || 'Isolated worlds & client settings'}</div>
             </div>
-            <div>
-              ${!isCurrent ? `<button class="btn-small" style="margin:0;" onclick="selectInstanceCard('${inst.id}')">Select</button>` : ''}
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button class="btn-primary" onclick="launchTarget('${inst.versionId}', '${inst.id}', '${inst.name.replace(/'/g, "\\'")}')">Launch</button>
               <button class="btn-small" style="margin:0;" onclick="openInstanceModal('${inst.id}')">Edit</button>
-              <button class="btn-small" style="margin:0;" onclick="exportInstSave('${inst.id}')">Export Save</button>
-              <button class="btn-small" style="margin:0;" onclick="triggerImportInstSave('${inst.id}')">Import Save</button>
-              ${instances.length > 1 ? `<button class="btn-small" style="margin:0;color:#f85149;" onclick="deleteInstance('${inst.id}')">Delete</button>` : ''}
+              <button class="btn-small" style="margin:0;" onclick="exportInstSave('${inst.id}')">Export</button>
+              <button class="btn-small" style="margin:0;" onclick="triggerImportInstSave('${inst.id}')">Import</button>
+              <button class="btn-small" style="margin:0;color:#f85149;" onclick="deleteInstance('${inst.id}')">Delete</button>
             </div>
           </div>`;
         instListEl.appendChild(row);
@@ -944,7 +895,7 @@
 
       const cacheList = document.getElementById('cache-list');
       cacheList.innerHTML = '';
-      for (const [id, vInfo] of Object.entries(VERSIONS)) {
+      for (const [id, info] of Object.entries(VERSIONS)) {
         const item = await getBuild(id);
         const row = document.createElement('div');
         row.className = 'info-card';
@@ -952,7 +903,7 @@
         row.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div>
-              <strong>${vInfo.name || id}</strong>
+              <strong>${info.name || id}</strong>
               <div style="font-size:12px;color:var(--muted);">${item ? `${(item.size / 1048576).toFixed(1)} MB cached in browser` : 'Not downloaded yet'}</div>
             </div>
             ${item ? `<button class="btn-small" style="margin:0;color:#f85149;" onclick="removeCached('${id}')">Clear Cache</button>` : ''}
@@ -960,74 +911,20 @@
         cacheList.appendChild(row);
       }
     }
-    window.openInstanceModal = openInstanceModal;
-    window.selectInstanceCard = async (id) => { window.playLauncherSfx('click'); switchActiveInstance(id); await refreshInstancesUI(); };
-    window.deleteInstance = async (id) => {
-      if (instances.length <= 1) return;
-      window.playLauncherSfx('click');
-      instances = instances.filter((i) => i.id !== id);
-      localStorage.removeItem(`__incari_inst_save_${id}`);
-      saveInstancesList();
-      if (activeInstanceId === id) switchActiveInstance(instances[0].id);
-      window.notifyUser('Deleted instance');
-      await refreshInstancesUI();
-    };
-    window.exportInstSave = (id) => {
-      window.playLauncherSfx('click');
-      if (id === activeInstanceId) snapshotInstanceSave(id);
-      const inst = instances.find((i) => i.id === id);
-      const raw = localStorage.getItem(`__incari_inst_save_${id}`) || '{}';
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
-      a.download = `${(inst?.name || id).replace(/\s+/g, '_')}_save.json`;
-      a.click();
-    };
-    window.triggerImportInstSave = (id) => {
-      window.playLauncherSfx('click');
-      importingInstanceId = id;
-      document.getElementById('import-file-input').click();
-    };
-    document.getElementById('import-file-input').addEventListener('change', async (e) => {
-      const f = e.target.files[0]; if (!f || !importingInstanceId) return;
-      const txt = await f.text(); JSON.parse(txt);
-      localStorage.setItem(`__incari_inst_save_${importingInstanceId}`, txt);
-      if (importingInstanceId === activeInstanceId) loadInstanceSave(importingInstanceId);
-      window.notifyUser('Imported instance save');
-      e.target.value = '';
-    });
-    window.removeCached = async (ver) => {
-      window.playLauncherSfx('click');
-      await deleteBuild(ver); window.notifyUser(`Cleared cache for ${ver}`); await refreshInstancesUI();
-    };
+    function buildIsolationScript(slotId, label) {
+      const prefix = `${slotId}__`;
+      return `<script>(function(){const P=${JSON.stringify(prefix)};window.__INCARI_INSTANCE__=${JSON.stringify(label)};if(window.indexedDB){const o=indexedDB.open.bind(indexedDB),d=indexedDB.deleteDatabase.bind(indexedDB);indexedDB.open=function(n,v){const s=String(n).startsWith(P)?n:P+n;return v!==undefined?o(s,v):o(s);};indexedDB.deleteDatabase=function(n){return d(String(n).startsWith(P)?n:P+n);};}const r=window.localStorage,s={getItem(k){return k==='incari_chat_session_v1'?r.getItem(k):r.getItem(P+k);},setItem(k,v){return k==='incari_chat_session_v1'?r.setItem(k,v):r.setItem(P+k,v);},removeItem(k){return k==='incari_chat_session_v1'?r.removeItem(k):r.removeItem(P+k);},clear(){const a=[];for(let i=0;i<r.length;i++){const k=r.key(i);if(k&&k.startsWith(P))a.push(k);}a.forEach(k=>r.removeItem(k));},key(x){const a=[];for(let i=0;i<r.length;i++){const k=r.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length));}return a[x]||null;},get length(){let c=0;for(let i=0;i<r.length;i++){const k=r.key(i);if(k&&k.startsWith(P))c++;}return c;}};try{Object.defineProperty(window,'localStorage',{value:s,configurable:true});}catch(e){}})();<\/script>`;
+    }
 
-    instanceSelect.addEventListener('change', async () => {
-      window.playLauncherSfx('click');
-      switchActiveInstance(instanceSelect.value);
-      await refreshInstancesUI();
-    });
-
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('mouseenter', () => { if (!btn.classList.contains('active')) window.playLauncherSfx('hover'); });
-      btn.addEventListener('click', () => {
-        window.playLauncherSfx('click');
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        ['play', 'social', 'cache', 'settings'].forEach((t) => {
-          document.getElementById(`tab-${t}`).classList.toggle('hidden', btn.dataset.tab !== t);
-        });
-      });
-    });
-
-    playBtn.addEventListener('click', async () => {
+    window.launchTarget = async (ver, slotId, label) => {
       playBtn.disabled = true;
       window.playLauncherSfx('launch');
-      const activeInst = instances.find((i) => i.id === activeInstanceId) || instances[0];
-      const ver = activeInst.versionId;
       const info = VERSIONS[ver];
       try {
         let htmlBlob = await getBuild(ver);
         if (!htmlBlob) {
-          statusText.textContent = 'Downloading from Cloudflare Edge...';
+          statusText.textContent = `Downloading ${ver}...`;
+          window.notifyUser(`Downloading ${ver}...`);
           const files = getVersionFiles(ver, info.parts);
           const responses = await Promise.all(files.map(async (f) => { const r = await fetch(encodeURI(f)); if (!r.ok) throw new Error(`HTTP ${r.status} on ${f}`); return r; }));
           let totalBytes = 0, hasLengths = true;
@@ -1035,7 +932,8 @@
           if (!hasLengths) totalBytes = (info.parts || 1) * 20400000;
           let loadedBytes = 0;
           const partBlobs = await Promise.all(responses.map(async (res) => {
-            const reader = res.body.getReader(); const chunks = [];
+            const reader = res.body.getReader();
+            const chunks = [];
             while (true) {
               const { done, value } = await reader.read(); if (done) break;
               chunks.push(value); loadedBytes += value.byteLength;
@@ -1045,18 +943,16 @@
             }
             return new Blob(chunks);
           }));
-          statusText.textContent = 'Saving version cache...';
           htmlBlob = new Blob(partBlobs, { type: 'text/html;charset=utf-8' });
-          await saveBuild(ver, htmlBlob); await refreshInstancesUI();
+          await saveBuild(ver, htmlBlob); await refreshUI();
         }
-
         const fullHtml = await htmlBlob.text();
-        const bridge = `<script>window.__INCARI_INSTANCE__ = ${JSON.stringify(activeInst.name)};<\/script>`;
+        const bridge = buildIsolationScript(slotId, label);
         if (settings.newTab) {
           const url = URL.createObjectURL(new Blob([bridge + fullHtml], { type: 'text/html;charset=utf-8' }));
           window.open(url, '_blank');
-          statusText.textContent = `Launched ${activeInst.name} in new tab`;
-          window.notifyUser(`Launched ${activeInst.name} in a new tab`);
+          statusText.textContent = `Launched ${label} in new tab`;
+          window.notifyUser(`Launched ${label} in a new tab`);
         } else {
           document.open(); document.write(bridge + fullHtml); document.close();
         }
@@ -1064,6 +960,48 @@
         statusText.textContent = `Error: ${err.message}`;
         progressBar.style.background = '#f85149';
       } finally { playBtn.disabled = false; }
+    };
+
+    window.openInstanceModal = openInstanceModal;
+    window.deleteInstance = async (id) => {
+      window.playLauncherSfx('click');
+      instances = instances.filter((i) => i.id !== id);
+      saveInstancesList();
+      window.notifyUser('Deleted instance');
+      await refreshUI();
+    };
+    window.exportInstSave = (id) => {
+      window.playLauncherSfx('click');
+      const inst = instances.find((i) => i.id === id);
+      const data = {}; const p = `${id}__`;
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(p)) data[k.slice(p.length)] = localStorage.getItem(k); }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+      a.download = `${(inst?.name || id).replace(/\s+/g, '_')}_save.json`; a.click();
+    };
+    window.triggerImportInstSave = (id) => { window.playLauncherSfx('click'); importingInstanceId = id; document.getElementById('import-file-input').click(); };
+    document.getElementById('import-file-input').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if (!f || !importingInstanceId) return;
+      const parsed = JSON.parse(await f.text()); const p = `${importingInstanceId}__`;
+      Object.entries(parsed).forEach(([k, v]) => localStorage.setItem(p + k, v));
+      window.notifyUser('Imported instance save'); e.target.value = '';
+    });
+    window.removeCached = async (ver) => { window.playLauncherSfx('click'); await deleteBuild(ver); window.notifyUser(`Cleared cache for ${ver}`); await refreshUI(); };
+
+    versionSelect.addEventListener('change', () => { window.playLauncherSfx('click'); refreshUI(); });
+    playBtn.addEventListener('click', () => {
+      const ver = versionSelect.value; const info = VERSIONS[ver];
+      window.launchTarget(ver, `ver_${ver}`, info?.name || ver);
+    });
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('mouseenter', () => { if (!btn.classList.contains('active')) window.playLauncherSfx('hover'); });
+      btn.addEventListener('click', () => {
+        window.playLauncherSfx('click');
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['play', 'social', 'cache', 'settings'].forEach((t) => { document.getElementById(`tab-${t}`).classList.toggle('hidden', btn.dataset.tab !== t); });
+      });
     });
 
     initVersions();
