@@ -125,8 +125,7 @@
         username: f.username,
         displayName: f.displayName || f.profile?.displayName || f.username,
         online: Boolean(f.online),
-        server: f.server || null,
-        score: (f.online ? 100 : 10) + (f.server ? 50 : 0)
+        server: f.server || null
       });
       if (!state.conversations.has(f.fid)) {
         state.conversations.set(f.fid, { messages: [], unread: f.unread || 0, loaded: false });
@@ -144,8 +143,7 @@
         username: f.username,
         displayName: f.displayName || f.profile?.displayName || f.username,
         online: Boolean(f.online),
-        server: f.server || null,
-        score: (f.online ? 100 : 10) + (f.server ? 50 : 0)
+        server: f.server || null
       });
       renderSocialDashboard();
     } else if (msg.t === "request" && msg.rid) {
@@ -221,10 +219,11 @@
     if (action === "accept" && res.friend) {
       const f = res.friend;
       state.friends.set(f.fid, {
-        fid: f.fid, username: f.username,
+        fid: f.fid,
+        username: f.username,
         displayName: f.displayName || f.username,
-        online: Boolean(f.online), server: f.server || null,
-        score: (f.online ? 100 : 10) + (f.server ? 50 : 0)
+        online: Boolean(f.online),
+        server: f.server || null
       });
     }
     renderSocialDashboard();
@@ -234,42 +233,40 @@
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  function renderLeaderboard() {
+  function renderOnlineDrawer() {
     const lbList = document.getElementById("leaderboard-list");
     if (!lbList) return;
 
-    const entries = [
-      { name: state.username, online: true, server: "In Launcher", score: 120, isMe: true },
-      ...Array.from(state.friends.values()).map((f) => ({
-        name: f.displayName,
-        online: f.online,
-        server: f.server || (f.online ? "Online" : "Offline"),
-        score: f.score || 10,
-        isMe: false
-      }))
-    ].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    const onlineFriends = Array.from(state.friends.values()).filter((f) => f.online);
+    const pillCount = document.getElementById("drawer-pill-count");
+    if (pillCount) pillCount.textContent = onlineFriends.length;
 
-    lbList.innerHTML = entries.map((p, idx) => {
-      const rankBadge = idx === 0 ? "#1" : idx === 1 ? "#2" : idx === 2 ? "#3" : `#${idx + 1}`;
-      const rankColor = idx === 0 ? "var(--accent)" : idx === 1 ? "#60a5fa" : idx === 2 ? "#fbbf24" : "var(--muted)";
-      return `
-        <div class="lb-row" style="${p.isMe ? "border-color:rgba(56,217,169,0.35);background:rgba(56,217,169,0.06);" : ""}">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <span style="font-weight:800;font-size:12px;color:${rankColor};width:24px;">${rankBadge}</span>
-            <div style="min-width:0;">
-              <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                <span class="dot" style="background:${p.online ? "var(--accent)" : "#5c6675"};"></span>${escapeText(p.name)} ${p.isMe ? "(You)" : ""}
-              </div>
-              <div style="font-size:11px;color:var(--muted);margin-left:14px;">${escapeText(p.server)}</div>
-            </div>
+    if (!state.signedIn) {
+      lbList.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px;">Sign in to see online Incari players and their active servers.</div>`;
+      return;
+    }
+
+    if (!onlineFriends.length) {
+      lbList.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px;">No Incari players currently online.</div>`;
+      return;
+    }
+
+    lbList.innerHTML = onlineFriends.map((f) => `
+      <div class="lb-row">
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            <span class="dot"></span>${escapeText(f.displayName)}
           </div>
-          <span style="font-size:11px;font-weight:700;color:var(--muted);">${p.score} pts</span>
+          <div style="font-size:11px;color:var(--muted);margin-left:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            ${f.server ? `Server: <span style="color:var(--accent);">${escapeText(f.server)}</span>` : "Online in Launcher"}
+          </div>
         </div>
-      `;
-    }).join("");
+        ${f.server ? `<button class="btn-small" style="margin:0;padding:4px 7px;" title="Copy Server IP" onclick="window.copyServerIP('${f.server.replace(/'/g, "\\'")}', this)">${COPY_SVG}</button>` : ""}
+      </div>
+    `).join("");
   }
   function renderSocialDashboard() {
-    renderLeaderboard();
+    renderOnlineDrawer();
 
     const onlineFriends = Array.from(state.friends.values()).filter((f) => f.online);
     const offlineFriends = Array.from(state.friends.values()).filter((f) => !f.online);
@@ -336,7 +333,7 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     connect();
-    renderLeaderboard();
+    renderOnlineDrawer();
 
     document.getElementById("incari-login-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
