@@ -232,6 +232,10 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       transition: background 0.15s, transform 0.1s;
     }
     .btn-primary:hover { background: var(--accent-hover); }
@@ -247,9 +251,51 @@
       cursor: pointer;
       margin-top: 10px;
       margin-right: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
     .btn-small:hover, .btn-small.active-toggle { border-color: rgba(56, 217, 169, 0.6); color: var(--accent); background: rgba(56, 217, 169, 0.1); }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .icon-btn:hover, .icon-btn.active { border-color: rgba(56, 217, 169, 0.6); color: var(--accent); background: rgba(56, 217, 169, 0.12); }
+    .icon-btn-primary {
+      background: var(--accent);
+      color: #071419;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .icon-btn-primary:hover { background: var(--accent-hover); transform: scale(1.04); }
+    .loop-badge {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 8px;
+      font-weight: 800;
+      color: var(--accent);
+    }
 
     .launch-bar-wrap { padding: 0 44px 22px; max-width: 1240px; width: 100%; margin: 0 auto; }
     .launch-bar {
@@ -279,8 +325,10 @@
       color: var(--text);
       border-radius: 6px;
       padding: 4px 7px;
-      font-size: 11px;
-      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
       cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
@@ -380,6 +428,7 @@
       z-index: 1200;
       animation: fadeSlideUp 0.22s ease-out;
     }
+    .video-collapsed { height: 0 !important; opacity: 0; pointer-events: none; margin: 0 !important; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -404,6 +453,20 @@
         <span id="login-conn-status" style="font-size:11px;color:var(--muted);">Connecting to Incari...</span>
         <button type="button" id="skip-signin-btn" class="btn-small" style="margin:0;">Skip for Now</button>
       </div>
+    </div>
+  </div>
+
+  <!-- BUILT-IN RENAME PLAYLIST MODAL -->
+  <div id="rename-playlist-modal" class="overlay-backdrop hidden">
+    <div class="modal-card" style="max-width:390px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 style="font-size:18px;">Rename Playlist</h2>
+        <button type="button" id="rename-pl-close" class="btn-small" style="margin:0;">Cancel</button>
+      </div>
+      <form id="rename-pl-form" style="display:flex;flex-direction:column;gap:12px;">
+        <input id="rename-pl-input" type="text" placeholder="Enter new playlist name..." required />
+        <button type="submit" class="btn-primary" style="width:100%;">Save Name</button>
+      </form>
     </div>
   </div>
 
@@ -490,24 +553,25 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
             <div>
               <h1>Music & Custom Playlists</h1>
-              <p>Add YouTube URLs, Spotify links, or MP3/WAV files. Playlists automatically sync across devices when signed in.</p>
+              <p>Add YouTube URLs, Spotify links, or MP3/WAV files. Playlists sync across devices when signed in.</p>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <select id="playlist-select" style="width:170px;"></select>
-              <button type="button" class="btn-primary" id="new-playlist-btn">+ Playlist</button>
-              <button type="button" class="btn-small" style="margin:0;color:#f85149;" id="del-playlist-btn">Delete</button>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <select id="playlist-select" style="width:165px;"></select>
+              <button type="button" class="btn-small" style="margin:0;" id="rename-playlist-btn" title="Rename Playlist">Rename</button>
+              <button type="button" class="btn-primary" id="new-playlist-btn">+ New</button>
+              <button type="button" class="btn-small" style="margin:0;color:#f85149;" id="del-playlist-btn" title="Delete Playlist">Delete</button>
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:1fr 300px;gap:16px;">
+          <div style="display:grid;grid-template-columns:1fr 315px;gap:16px;">
             <div>
               <form id="add-url-track-form" style="display:flex;gap:8px;margin-bottom:10px;">
                 <input id="track-title-input" type="text" placeholder="Song title (auto-fetched)" style="width:180px;" />
                 <input id="track-url-input" type="text" placeholder="Paste YouTube or Spotify URL..." required />
-                <button type="submit" class="btn-primary">Add URL</button>
+                <button type="submit" class="btn-primary">Add</button>
               </form>
-              <div style="margin-bottom:14px;">
-                <button type="button" class="btn-small" style="margin:0;" id="upload-audio-btn">Upload MP3 / WAV File</button>
+              <div style="margin-bottom:14px;display:flex;gap:8px;align-items:center;">
+                <button type="button" class="btn-small" style="margin:0;" id="upload-audio-btn">Upload MP3 / WAV</button>
                 <input type="file" id="audio-file-input" accept="audio/mp3,audio/mpeg,audio/wav,audio/*" multiple class="hidden" />
               </div>
               <div id="playlist-tracks-list" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
@@ -515,20 +579,23 @@
 
             <div style="background:#090d14;border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;">
               <div>
-                <div style="font-size:11px;color:var(--accent);text-transform:uppercase;font-weight:700;margin-bottom:4px;">Now Playing</div>
-                <div id="player-now-title" style="font-size:14px;font-weight:700;margin-bottom:10px;">No track selected</div>
-                <div id="embed-stage" style="width:100%;height:152px;background:#0d131d;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span style="font-size:11px;color:var(--accent);text-transform:uppercase;font-weight:700;">Now Playing</span>
+                  <button type="button" class="btn-small" id="toggle-video-btn" style="margin:0;padding:3px 8px;font-size:11px;" title="Show or Hide Video Player">Hide Video</button>
+                </div>
+                <div id="player-now-title" style="font-size:14px;font-weight:700;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">No track selected</div>
+                <div id="embed-stage" style="width:100%;height:152px;background:#0d131d;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;transition:height 0.2s ease, opacity 0.2s ease;">
                   Select a track to play
                 </div>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-                <button type="button" class="btn-small" id="btn-shuffle" style="margin:0;" title="Shuffle">Shuffle</button>
-                <div style="display:flex;gap:6px;">
-                  <button type="button" class="btn-small" id="btn-prev" style="margin:0;">Prev</button>
-                  <button type="button" class="btn-primary" id="btn-play-pause" style="padding:6px 12px;">Play</button>
-                  <button type="button" class="btn-small" id="btn-next" style="margin:0;">Skip</button>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+                <button type="button" class="icon-btn" id="btn-shuffle" title="Shuffle"></button>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <button type="button" class="icon-btn" id="btn-prev" title="Previous Track"></button>
+                  <button type="button" class="icon-btn-primary" id="btn-play-pause" title="Play / Pause"></button>
+                  <button type="button" class="icon-btn" id="btn-next" title="Next Track"></button>
                 </div>
-                <button type="button" class="btn-small" id="btn-loop" style="margin:0;" title="Loop Playlist">Loop</button>
+                <button type="button" class="icon-btn" id="btn-loop" title="Loop Mode: Playlist"></button>
               </div>
             </div>
           </div>
@@ -633,10 +700,10 @@
         <div class="mini-player">
           <div id="mini-track-name" style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">No music playing</div>
           <div class="mini-controls">
-            <button type="button" class="ctrl-btn" id="mini-shuffle" title="Shuffle">SHF</button>
-            <button type="button" class="ctrl-btn" id="mini-play" title="Play/Pause">PLAY</button>
-            <button type="button" class="ctrl-btn" id="mini-skip" title="Skip">SKIP</button>
-            <button type="button" class="ctrl-btn active" id="mini-loop" title="Loop">LOOP</button>
+            <button type="button" class="ctrl-btn" id="mini-shuffle" title="Shuffle"></button>
+            <button type="button" class="ctrl-btn" id="mini-play" title="Play / Pause"></button>
+            <button type="button" class="ctrl-btn" id="mini-skip" title="Next Track"></button>
+            <button type="button" class="ctrl-btn active" id="mini-loop" title="Loop Mode"></button>
           </div>
         </div>
         <button class="play-btn" id="play-btn" disabled>Launch</button>
@@ -654,6 +721,7 @@
     </div>
     <div id="leaderboard-list" class="lb-scroll"></div>
   </aside>
+  <script src="https://youtube.com"></script>
   <script src="incari-social.js"></script>
   <script>
     let VERSIONS = {};
@@ -671,7 +739,7 @@
     const progressBar = document.getElementById('progress-bar');
 
     // --- Settings ---
-    const settings = Object.assign({ newTab: true, notifMode: 'all', sfx: true }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+    const settings = Object.assign({ newTab: true, notifMode: 'all', sfx: true, showVideo: true }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
     const optNewTab = document.getElementById('opt-new-tab');
     const optNotifMode = document.getElementById('opt-notif-mode');
     const optSfx = document.getElementById('opt-sfx');
@@ -812,14 +880,27 @@
       const db = await openDB();
       return new Promise((res) => { const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).delete(key); tx.oncomplete = () => res(); });
     }
-    // --- Custom Playlist & Multi-Source Music Player ---
+    // --- SVG Media Icons & Playlist Engine ---
+    const ICONS = {
+      play: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`,
+      pause: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`,
+      prev: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>`,
+      next: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>`,
+      shuffle: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>`,
+      loop: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>`
+    };
+
     let playlists = JSON.parse(localStorage.getItem(PLAYLISTS_KEY) || 'null') || { "Favorites": [] };
     let activePlaylist = Object.keys(playlists)[0] || "Favorites";
     let currentTrackIdx = -1;
     let isPlaying = false;
     let isShuffle = false;
-    let isLoop = true;
+    let loopMode = 'playlist'; // 'off' | 'playlist' | 'one'
     let htmlAudio = new Audio();
+    let ytPlayer = null;
+    let ytReady = false;
+
+    window.onYouTubeIframeAPIReady = () => { ytReady = true; };
 
     function persistPlaylists() {
       localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists));
@@ -843,15 +924,15 @@
         const host = u.hostname.replace(/^www\./, '');
         if (host === 'youtu.be') {
           const id = u.pathname.slice(1);
-          return id ? { type: 'youtube', embedUrl: `https://youtube.com{id}?autoplay=1`, oembedUrl: `https://youtube.com{encodeURIComponent(u.href)}`, url: u.href } : null;
+          return id ? { type: 'youtube', mediaId: id, url: u.href } : null;
         }
         if (host.endsWith('youtube.com')) {
           const id = u.searchParams.get('v') || u.pathname.split('/').filter(Boolean).pop();
-          return id ? { type: 'youtube', embedUrl: `${u.origin}/embed/${id}?autoplay=1`, oembedUrl: `${u.origin}/oembed?format=json&url=${encodeURIComponent(u.href)}`, url: u.href } : null;
+          return id ? { type: 'youtube', mediaId: id, url: u.href } : null;
         }
         if (host.endsWith('spotify.com')) {
           const embedPath = u.pathname.startsWith('/embed/') ? u.pathname : `/embed${u.pathname}`;
-          return { type: 'spotify', embedUrl: `${u.origin}${embedPath}`, oembedUrl: `${u.origin}/oembed?url=${encodeURIComponent(u.href)}`, url: u.href };
+          return { type: 'spotify', embedUrl: `${u.origin}${embedPath}`, url: u.href };
         }
       } catch {}
       return null;
@@ -859,16 +940,32 @@
 
     async function fetchTrackTitle(parsed) {
       try {
-        const res = await fetch(parsed.oembedUrl);
+        const target = parsed.type === 'youtube' ? `https://youtube.com{parsed.mediaId}` : parsed.url;
+        const res = await fetch(`https://noembed.com{encodeURIComponent(target)}`);
         if (res.ok) {
           const data = await res.json();
           if (data.title) return data.title;
         }
       } catch {}
-      return parsed.type === 'youtube' ? 'YouTube Track' : 'Spotify Track';
+      return parsed.type === 'youtube' ? `YouTube (${parsed.mediaId})` : 'Spotify Track';
     }
+    function applyVideoVisibility() {
+      const stage = document.getElementById('embed-stage');
+      const btn = document.getElementById('toggle-video-btn');
+      stage.classList.toggle('video-collapsed', !settings.showVideo);
+      btn.textContent = settings.showVideo ? 'Hide Video' : 'Show Video';
+    }
+    applyVideoVisibility();
+    document.getElementById('toggle-video-btn').addEventListener('click', () => {
+      window.playLauncherSfx('click');
+      settings.showVideo = !settings.showVideo;
+      saveSettings();
+      applyVideoVisibility();
+    });
+
     function stopAllAudio() {
       htmlAudio.pause();
+      if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch {} ytPlayer = null; }
       document.getElementById('embed-stage').innerHTML = '';
     }
 
@@ -888,21 +985,50 @@
         htmlAudio.src = URL.createObjectURL(blob);
         htmlAudio.play();
         stage.innerHTML = `<div style="text-align:center;padding:12px;"><div style="color:var(--accent);font-weight:700;margin-bottom:4px;">Local Audio File</div><div>${track.title}</div></div>`;
-      } else {
+      } else if (track.type === 'youtube') {
+        const vidId = track.mediaId || parseMediaUrl(track.url)?.mediaId;
+        stage.innerHTML = `<div id="yt-player-frame"></div>`;
+        if (ytReady && window.YT && window.YT.Player) {
+          ytPlayer = new YT.Player('yt-player-frame', {
+            height: '152', width: '100%', videoId: vidId,
+            playerVars: { autoplay: 1, controls: 1, origin: window.location.origin },
+            events: {
+              onStateChange: (e) => {
+                if (e.data === 0) handleTrackEnded();
+                else if (e.data === 1) { isPlaying = true; updatePlayerControlsUI(track.title); }
+                else if (e.data === 2) { isPlaying = false; updatePlayerControlsUI(track.title); }
+              }
+            }
+          });
+        } else {
+          stage.innerHTML = `<iframe style="border:none;" width="100%" height="152" src="https://youtube.com{vidId}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        }
+      } else if (track.type === 'spotify') {
         const src = track.embedUrl || parseMediaUrl(track.url)?.embedUrl || track.url;
-        stage.innerHTML = `<iframe style="border-radius:8px;border:none;" src="${src}" width="100%" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        stage.innerHTML = `<iframe style="border-radius:8px;border:none;" src="${src}" width="100%" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
       }
       renderPlaylistUI();
     }
 
+    function handleTrackEnded() {
+      const list = playlists[activePlaylist] || [];
+      if (!list.length) return;
+      if (loopMode === 'one') { playTrackAt(currentTrackIdx); return; }
+      if (loopMode === 'off' && !isShuffle && currentTrackIdx + 1 >= list.length) {
+        isPlaying = false;
+        updatePlayerControlsUI('Playlist finished');
+        return;
+      }
+      playNextTrack();
+    }
+    htmlAudio.addEventListener('ended', handleTrackEnded);
+
     function playNextTrack() {
       const list = playlists[activePlaylist] || [];
       if (!list.length) return;
-      if (!isLoop && !isShuffle && currentTrackIdx + 1 >= list.length) { isPlaying = false; updatePlayerControlsUI('Playlist finished'); return; }
       const nextIdx = isShuffle ? Math.floor(Math.random() * list.length) : currentTrackIdx + 1;
       playTrackAt(nextIdx);
     }
-    htmlAudio.addEventListener('ended', playNextTrack);
 
     function togglePlayPause() {
       const list = playlists[activePlaylist] || [];
@@ -911,6 +1037,7 @@
       const track = list[currentTrackIdx];
       isPlaying = !isPlaying;
       if (track.type === 'local') { isPlaying ? htmlAudio.play() : htmlAudio.pause(); }
+      else if (track.type === 'youtube' && ytPlayer && ytPlayer.playVideo) { isPlaying ? ytPlayer.playVideo() : ytPlayer.pauseVideo(); }
       else if (isPlaying) { playTrackAt(currentTrackIdx); return; }
       else { stopAllAudio(); }
       updatePlayerControlsUI(track.title);
@@ -919,12 +1046,24 @@
     function updatePlayerControlsUI(title) {
       document.getElementById('player-now-title').textContent = title;
       document.getElementById('mini-track-name').textContent = title;
-      document.getElementById('btn-play-pause').textContent = isPlaying ? 'Pause' : 'Play';
-      document.getElementById('mini-play').textContent = isPlaying ? 'PAUSE' : 'PLAY';
-      document.getElementById('btn-shuffle').classList.toggle('active-toggle', isShuffle);
+
+      document.getElementById('btn-play-pause').innerHTML = isPlaying ? ICONS.pause : ICONS.play;
+      document.getElementById('mini-play').innerHTML = isPlaying ? ICONS.pause : ICONS.play;
+      document.getElementById('btn-prev').innerHTML = ICONS.prev;
+      document.getElementById('btn-next').innerHTML = ICONS.next;
+      document.getElementById('mini-skip').innerHTML = ICONS.next;
+      document.getElementById('btn-shuffle').innerHTML = ICONS.shuffle;
+      document.getElementById('mini-shuffle').innerHTML = ICONS.shuffle;
+
+      const loopBadge = loopMode === 'one' ? `<span class="loop-badge">1</span>` : '';
+      document.getElementById('btn-loop').innerHTML = ICONS.loop + loopBadge;
+      document.getElementById('mini-loop').innerHTML = ICONS.loop + loopBadge;
+
+      document.getElementById('btn-shuffle').classList.toggle('active', isShuffle);
       document.getElementById('mini-shuffle').classList.toggle('active', isShuffle);
-      document.getElementById('btn-loop').classList.toggle('active-toggle', isLoop);
-      document.getElementById('mini-loop').classList.toggle('active', isLoop);
+      document.getElementById('btn-loop').classList.toggle('active', loopMode !== 'off');
+      document.getElementById('mini-loop').classList.toggle('active', loopMode !== 'off');
+      document.getElementById('btn-loop').title = `Loop Mode: ${loopMode === 'off' ? 'Off' : loopMode === 'playlist' ? 'Playlist' : 'Single Track'}`;
     }
 
     function renderPlaylistUI() {
@@ -953,6 +1092,30 @@
     };
 
     document.getElementById('playlist-select').addEventListener('change', (e) => { activePlaylist = e.target.value; currentTrackIdx = -1; renderPlaylistUI(); });
+
+    // Built-In Rename Playlist Modal
+    const renameModal = document.getElementById('rename-playlist-modal');
+    document.getElementById('rename-playlist-btn').addEventListener('click', () => {
+      window.playLauncherSfx('click');
+      document.getElementById('rename-pl-input').value = activePlaylist;
+      renameModal.classList.remove('hidden');
+    });
+    document.getElementById('rename-pl-close').addEventListener('click', () => { window.playLauncherSfx('click'); renameModal.classList.add('hidden'); });
+    document.getElementById('rename-pl-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.playLauncherSfx('click');
+      const newName = document.getElementById('rename-pl-input').value.trim();
+      if (!newName || newName === activePlaylist) { renameModal.classList.add('hidden'); return; }
+      if (playlists[newName]) { window.notifyUser('A playlist with that name already exists'); return; }
+      playlists[newName] = playlists[activePlaylist];
+      delete playlists[activePlaylist];
+      activePlaylist = newName;
+      persistPlaylists();
+      renderPlaylistUI();
+      renameModal.classList.add('hidden');
+      window.notifyUser(`Renamed playlist to "${newName}"`);
+    });
+
     document.getElementById('new-playlist-btn').addEventListener('click', () => {
       window.playLauncherSfx('click');
       const name = `Playlist ${Object.keys(playlists).length + 1}`;
@@ -1004,8 +1167,18 @@
     ['btn-play-pause', 'mini-play'].forEach((id) => document.getElementById(id).addEventListener('click', () => { window.playLauncherSfx('click'); togglePlayPause(); }));
     ['btn-next', 'mini-skip'].forEach((id) => document.getElementById(id).addEventListener('click', () => { window.playLauncherSfx('click'); playNextTrack(); }));
     document.getElementById('btn-prev').addEventListener('click', () => { window.playLauncherSfx('click'); playTrackAt(currentTrackIdx - 1); });
-    ['btn-shuffle', 'mini-shuffle'].forEach((id) => document.getElementById(id).addEventListener('click', () => { window.playLauncherSfx('click'); isShuffle = !isShuffle; updatePlayerControlsUI(document.getElementById('player-now-title').textContent); }));
-    ['btn-loop', 'mini-loop'].forEach((id) => document.getElementById(id).addEventListener('click', () => { window.playLauncherSfx('click'); isLoop = !isLoop; updatePlayerControlsUI(document.getElementById('player-now-title').textContent); }));
+    ['btn-shuffle', 'mini-shuffle'].forEach((id) => document.getElementById(id).addEventListener('click', () => {
+      window.playLauncherSfx('click');
+      isShuffle = !isShuffle;
+      updatePlayerControlsUI(document.getElementById('player-now-title').textContent);
+    }));
+    ['btn-loop', 'mini-loop'].forEach((id) => document.getElementById(id).addEventListener('click', () => {
+      window.playLauncherSfx('click');
+      loopMode = loopMode === 'playlist' ? 'one' : loopMode === 'one' ? 'off' : 'playlist';
+      updatePlayerControlsUI(document.getElementById('player-now-title').textContent);
+      window.notifyUser(`Loop mode: ${loopMode === 'off' ? 'Off' : loopMode === 'playlist' ? 'Loop Playlist' : 'Loop Single Track'}`);
+    }));
+    updatePlayerControlsUI('No track selected');
     renderPlaylistUI();
 
     // --- Versions & Launch Engine ---
