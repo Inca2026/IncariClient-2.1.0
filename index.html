@@ -6,15 +6,16 @@
   <title>Incari Launcher</title>
   <style>
     :root {
-      --bg: #090c11;
-      --sidebar: #0e131b;
-      --panel: rgba(19, 25, 35, 0.9);
+      --bg: #080b10;
+      --sidebar: rgba(13, 18, 26, 0.96);
+      --panel: rgba(18, 24, 34, 0.88);
+      --panel-hover: rgba(25, 34, 48, 0.95);
       --border: rgba(255, 255, 255, 0.08);
       --text: #e6edf3;
       --muted: #8b949e;
       --accent: #38d9a9;
       --accent-hover: #2ec497;
-      --accent-dim: rgba(56, 217, 169, 0.12);
+      --accent-dim: rgba(56, 217, 169, 0.13);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -22,8 +23,6 @@
       background: var(--bg);
       color: var(--text);
       height: 100vh;
-      display: grid;
-      grid-template-columns: 230px 1fr;
       overflow: hidden;
     }
 
@@ -33,11 +32,11 @@
     }
     .anim-fade { animation: fadeSlideUp 0.22s ease-out forwards; }
 
-    /* Modals (Sign-In & Startup Tutorial) */
+    /* Modals */
     .overlay-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 9, 14, 0.84);
+      background: rgba(6, 9, 14, 0.85);
       backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
@@ -66,15 +65,56 @@
       line-height: 1.45;
     }
 
-    /* Left Sidebar */
+    /* Left Hover-Expandable Navigation Drawer */
+    .left-hover-zone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 100vh;
+      z-index: 800;
+    }
+    .left-tab-pill {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #131a25;
+      border: 1px solid var(--border);
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+      padding: 14px 8px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      z-index: 801;
+      transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .left-tab-pill:hover { color: var(--accent); border-color: rgba(56, 217, 169, 0.4); }
     .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 250px;
+      height: 100vh;
       background: var(--sidebar);
+      backdrop-filter: blur(14px);
       border-right: 1px solid var(--border);
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.55);
+      transform: translateX(-100%);
+      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 850;
       display: flex;
       flex-direction: column;
-      padding: 20px 14px;
-      gap: 16px;
+      padding: 22px 16px;
+      gap: 18px;
     }
+    .sidebar.open { transform: translateX(0); }
+
     .brand {
       font-size: 17px;
       font-weight: 800;
@@ -95,35 +135,52 @@
       text-transform: uppercase;
     }
     .profile-card {
-      background: var(--panel);
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 13px 14px;
     }
-    .nav-tabs { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-tabs { display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .nav-btn {
+      position: relative;
       background: transparent;
-      border: none;
+      border: 1px solid transparent;
       color: var(--muted);
       text-align: left;
-      padding: 10px 12px;
-      border-radius: 9px;
+      padding: 11px 14px;
+      border-radius: 10px;
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s, transform 0.15s;
+      transition: background 0.16s, color 0.16s, border-color 0.16s, transform 0.16s;
     }
-    .nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); transform: translateX(2px); }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      transform: translateX(3px);
+    }
     .nav-btn.active {
       background: var(--accent-dim);
       color: var(--accent);
+      border-color: rgba(56, 217, 169, 0.25);
     }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+
     input, select {
       width: 100%;
       background: #090d14;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 11px;
+      padding: 9px 12px;
       border-radius: 8px;
       font-size: 13px;
       outline: none;
@@ -131,40 +188,75 @@
     }
     input:focus, select:focus { border-color: rgba(56, 217, 169, 0.55); }
 
-    /* Main Content & Cards */
+    /* Full-Screen Architectural Center Canvas */
     .main {
+      height: 100vh;
+      width: 100vw;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background: radial-gradient(circle at top right, #101d24 0%, var(--bg) 60%);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 217, 169, 0.11), transparent),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
       overflow-y: auto;
-      position: relative;
     }
-    .content-area { padding: 28px 36px 28px 32px; max-width: 1120px; width: 100%; }
+    .top-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 44px 0;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .content-area {
+      padding: 20px 44px;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
     .hero {
-      background: var(--panel);
+      background: linear-gradient(135deg, rgba(20, 28, 39, 0.92), rgba(14, 19, 27, 0.95));
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
+      border-radius: 16px;
+      padding: 28px 32px;
       margin-bottom: 18px;
     }
-    .hero h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
-    .hero p { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+    .hero h1 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .meta-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .meta-pill {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 14px;
     }
+
     .info-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      transition: border-color 0.18s ease, transform 0.18s ease;
+      border-radius: 13px;
+      padding: 18px 20px;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
     }
-    .info-card:hover { border-color: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
-    .info-card h3 { font-size: 14px; margin-bottom: 6px; }
-    .info-card p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .info-card:hover {
+      border-color: rgba(56, 217, 169, 0.3);
+      background: var(--panel-hover);
+      transform: translateY(-2px);
+    }
+    .info-card h3 { font-size: 14.5px; margin-bottom: 6px; }
+    .info-card p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 
     .btn-primary {
       background: var(--accent);
@@ -190,22 +282,26 @@
       cursor: pointer;
       margin-top: 10px;
       margin-right: 6px;
-      transition: border-color 0.15s, color 0.15s;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
-    .btn-small:hover { border-color: rgba(56, 217, 169, 0.5); color: var(--accent); }
+    .btn-small:hover { border-color: rgba(56, 217, 169, 0.5); color: var(--accent); background: rgba(56, 217, 169, 0.06); }
 
-    /* Subtle Launch Dock */
+    /* Centered Full-Width Launch Dock */
+    .launch-bar-wrap {
+      padding: 0 44px 22px;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+    }
     .launch-bar {
-      margin: 0 36px 20px 32px;
-      max-width: 1052px;
       background: rgba(15, 21, 30, 0.94);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px 20px;
+      padding: 14px 22px;
       display: grid;
-      grid-template-columns: 230px 1fr 170px;
+      grid-template-columns: 240px 1fr 165px;
       align-items: center;
-      gap: 18px;
+      gap: 20px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
     .play-btn {
@@ -223,6 +319,7 @@
     .play-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
     .play-btn:active:not(:disabled) { transform: scale(0.98); }
     .play-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
     .progress-wrap { width: 100%; }
     .progress-labels {
       display: flex;
@@ -231,29 +328,11 @@
       color: var(--muted);
       margin-bottom: 6px;
     }
-    .track {
-      width: 100%;
-      height: 6px;
-      background: #080b10;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.15s ease-out;
-    }
+    .track { width: 100%; height: 6px; background: #080b10; border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s ease-out; }
 
-    /* Collapsible Hover Right Social & Chat Drawer */
-    .right-hover-zone {
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: 24px;
-      height: 100vh;
-      z-index: 800;
-    }
+    /* Right Hover-Expandable Social & Chat Drawer */
+    .right-hover-zone { position: fixed; top: 0; right: 0; width: 24px; height: 100vh; z-index: 800; }
     .drawer-tab-pill {
       position: fixed;
       right: 0;
@@ -263,24 +342,26 @@
       border: 1px solid var(--border);
       border-right: none;
       border-radius: 10px 0 0 10px;
-      padding: 12px 8px;
+      padding: 14px 8px;
       writing-mode: vertical-rl;
       text-orientation: mixed;
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.5px;
+      letter-spacing: 0.8px;
       cursor: pointer;
       z-index: 801;
-      transition: opacity 0.2s, color 0.2s;
+      transition: opacity 0.2s, color 0.2s, border-color 0.2s;
     }
+    .drawer-tab-pill:hover { color: var(--accent); border-color: rgba(56, 217, 169, 0.4); }
     .social-drawer {
       position: fixed;
       top: 0;
       right: 0;
       width: 310px;
       height: 100vh;
-      background: #0e131b;
+      background: var(--sidebar);
+      backdrop-filter: blur(14px);
       border-left: 1px solid var(--border);
       box-shadow: -12px 0 36px rgba(0, 0, 0, 0.55);
       transform: translateX(100%);
@@ -290,10 +371,11 @@
       flex-direction: column;
     }
     .social-drawer.open { transform: translateX(0); }
+
     .drawer-header {
-      padding: 14px 16px;
+      padding: 15px 16px;
       border-bottom: 1px solid var(--border);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--muted);
@@ -308,41 +390,20 @@
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
     }
-    .drawer-chat {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 12px;
-      overflow: hidden;
-    }
+    .drawer-chat { flex: 1; display: flex; flex-direction: column; padding: 12px; overflow: hidden; }
     .friend-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 13px;
-      padding: 7px 9px;
-      border-radius: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
       cursor: pointer;
       transition: background 0.14s;
     }
     .friend-item:hover, .friend-item.active { background: rgba(255, 255, 255, 0.05); }
-    .dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      margin-right: 7px;
-    }
-    .chat-log {
-      flex: 1;
-      overflow-y: auto;
-      font-size: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin-bottom: 10px;
-    }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 7px; }
+    .chat-log { flex: 1; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
     .chat-msg { padding: 8px 11px; border-radius: 9px; line-height: 1.4; }
     .chat-form { display: flex; gap: 6px; }
     .setting-row {
@@ -356,8 +417,8 @@
     .setting-row:last-child { border-bottom: none; }
     .toast {
       position: fixed;
-      bottom: 86px;
-      right: 28px;
+      bottom: 88px;
+      right: 44px;
       background: #131a25;
       border: 1px solid rgba(56, 217, 169, 0.45);
       color: var(--text);
@@ -411,8 +472,10 @@
     </div>
   </div>
 
-  <!-- LEFT SIDEBAR -->
-  <aside class="sidebar">
+  <!-- LEFT HOVER-EXPANDABLE SIDEBAR -->
+  <div id="left-hover-zone" class="left-hover-zone"></div>
+  <div id="left-tab-pill" class="left-tab-pill">MENU</div>
+  <aside id="left-sidebar" class="sidebar">
     <div class="brand">
       <span>INCARI</span>
       <span class="brand-badge">Launcher</span>
@@ -430,43 +493,63 @@
       <button class="nav-btn" data-tab="cache">Saved Instances</button>
       <button class="nav-btn" data-tab="settings">Settings</button>
     </nav>
+    <div style="font-size:11px;color:var(--muted);text-align:center;">Move cursor away to hide</div>
   </aside>
 
-  <!-- CENTER MAIN CONTENT -->
+  <!-- CENTER FULL-WIDTH MAIN CONTENT -->
   <main class="main">
+    <div class="top-strip">
+      <div class="brand" style="padding:0;">
+        <span>INCARI</span>
+        <span class="brand-badge">Launcher</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">
+        Hover left edge for <strong>Menu</strong> • Hover right edge for <strong>Online Chat</strong>
+      </div>
+    </div>
+
     <div class="content-area">
       <section id="tab-play" class="anim-fade">
         <div class="hero">
           <h1 id="version-title">IncariClient 2.1.0 (Latest)</h1>
           <p id="version-notes">Full offline client build.</p>
+          <div class="meta-pills">
+            <span class="meta-pill">Cloudflare Edge CDN</span>
+            <span class="meta-pill">IndexedDB Local Cache</span>
+            <span class="meta-pill">Account-Linked Saves</span>
+          </div>
         </div>
         <div class="card-grid">
           <div class="info-card">
-            <h3>Hover Chat & Online Friends</h3>
-            <p>Move your cursor to the right edge of the window at any time to slide open online friends, copy server IPs, and chat.</p>
+            <h3>Edge Navigation & Chat</h3>
+            <p>Hover the left edge to switch tabs or the right edge to view online friends, copy active server IPs, and send direct messages.</p>
           </div>
           <div class="info-card">
-            <h3>Automatic Account Saves</h3>
-            <p>Your save profile is linked directly to your Incari username. Export or import backups anytime in Settings.</p>
+            <h3>Multi-Tab Play</h3>
+            <p>Launching opens your selected instance in a dedicated browser tab by default so you can keep messaging friends here.</p>
+          </div>
+          <div class="info-card">
+            <h3>Saved Instances</h3>
+            <p>Customize instance display names and release notes or free up disk space anytime from the Saved Instances tab.</p>
           </div>
         </div>
       </section>
 
       <section id="tab-social" class="hidden anim-fade">
-        <div class="hero" style="padding:22px;">
+        <div class="hero" style="padding:24px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
             <h1>Friends & Active Servers</h1>
             <form id="dash-add-friend-form" style="display:flex;gap:6px;">
-              <input id="dash-add-friend-input" type="text" placeholder="Add friend by username..." style="width:200px;" />
+              <input id="dash-add-friend-input" type="text" placeholder="Add friend by username..." style="width:210px;" />
               <button type="submit" class="btn-small" style="margin:0;">Add</button>
             </form>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div>
               <h3 style="font-size:12px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">All Friends</h3>
-              <div id="dash-friends-list" style="max-height:310px;overflow-y:auto;"></div>
+              <div id="dash-friends-list" style="max-height:330px;overflow-y:auto;"></div>
             </div>
-            <div style="display:flex;flex-direction:column;background:#090d14;border:1px solid var(--border);border-radius:12px;padding:12px;height:340px;">
+            <div style="display:flex;flex-direction:column;background:#090d14;border:1px solid var(--border);border-radius:12px;padding:12px;height:360px;">
               <div class="dm-peer-label" style="font-size:13px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:8px;">Select a friend to message</div>
               <div id="dm-chat-log" class="chat-log"></div>
               <form id="dm-chat-form" class="chat-form">
@@ -477,6 +560,7 @@
           </div>
         </div>
       </section>
+
       <section id="tab-cache" class="hidden anim-fade">
         <div class="hero">
           <h1>Saved Instances</h1>
@@ -489,7 +573,6 @@
         <div class="hero">
           <h1>Launcher Settings</h1>
           <p>Configure launch behavior, notifications, audio feedback, saves, and your Incari account.</p>
-
           <div style="margin-top:14px;">
             <div class="setting-row">
               <div>
@@ -498,7 +581,6 @@
               </div>
               <input type="checkbox" id="opt-new-tab" checked style="width:18px;height:18px;accent-color:var(--accent);" />
             </div>
-
             <div class="setting-row">
               <div>
                 <strong>Notification Mode</strong>
@@ -510,15 +592,13 @@
                 <option value="off">Muted / Off</option>
               </select>
             </div>
-
             <div class="setting-row">
               <div>
                 <strong>Launcher Sound Effects</strong>
-                <div style="font-size:12px;color:var(--muted);">Subtle UI clicks, drawer slides, and launch chimes.</div>
+                <div style="font-size:12px;color:var(--muted);">Subtle UI clicks, hover ticks, drawer slides, and launch chimes.</div>
               </div>
               <input type="checkbox" id="opt-sfx" checked style="width:18px;height:18px;accent-color:var(--accent);" />
             </div>
-
             <div class="setting-row">
               <div>
                 <strong>Profile Save Backup (<span id="save-user-label">Guest</span>)</strong>
@@ -530,7 +610,6 @@
                 <input type="file" id="import-file-input" accept=".json" class="hidden" />
               </div>
             </div>
-
             <div class="setting-row">
               <div>
                 <strong>Startup Walkthrough</strong>
@@ -538,7 +617,6 @@
               </div>
               <button class="btn-small" style="margin:0;" id="replay-tut-btn">Replay Tutorial</button>
             </div>
-
             <div class="setting-row">
               <div>
                 <strong id="settings-account-label">Account Session</strong>
@@ -551,25 +629,25 @@
       </section>
     </div>
 
-    <footer class="launch-bar">
-      <div>
-        <label style="font-size:10px; color:var(--muted); display:block; margin-bottom:4px; letter-spacing:0.5px;">INSTANCE</label>
-        <select id="version-select"></select>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-labels">
-          <span id="status-text">Loading instances...</span>
-          <span id="bytes-text"></span>
+    <div class="launch-bar-wrap">
+      <footer class="launch-bar">
+        <div>
+          <label style="font-size:10px; color:var(--muted); display:block; margin-bottom:4px; letter-spacing:0.5px;">INSTANCE</label>
+          <select id="version-select"></select>
         </div>
-        <div class="track">
-          <div class="fill" id="progress-bar"></div>
+        <div class="progress-wrap">
+          <div class="progress-labels">
+            <span id="status-text">Loading instances...</span>
+            <span id="bytes-text"></span>
+          </div>
+          <div class="track"><div class="fill" id="progress-bar"></div></div>
         </div>
-      </div>
-      <button class="play-btn" id="play-btn" disabled>Launch</button>
-    </footer>
+        <button class="play-btn" id="play-btn" disabled>Launch</button>
+      </footer>
+    </div>
   </main>
 
-  <!-- HOVER-EXPANDABLE RIGHT SOCIAL & CHAT DRAWER -->
+  <!-- RIGHT HOVER-EXPANDABLE SOCIAL & CHAT DRAWER -->
   <div id="right-hover-zone" class="right-hover-zone"></div>
   <div id="drawer-tab-pill" class="drawer-tab-pill">ONLINE (<span id="drawer-pill-count">0</span>)</div>
   <aside id="social-drawer" class="social-drawer">
@@ -587,6 +665,7 @@
       </form>
     </div>
   </aside>
+
   <script src="incari-social.js"></script>
   <script>
     let VERSIONS = {};
@@ -602,7 +681,7 @@
     const bytesText = document.getElementById('bytes-text');
     const progressBar = document.getElementById('progress-bar');
 
-    // --- Settings State ---
+    // --- Settings ---
     const settings = Object.assign({ newTab: true, notifMode: 'all', sfx: true }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
     const optNewTab = document.getElementById('opt-new-tab');
     const optNotifMode = document.getElementById('opt-notif-mode');
@@ -628,7 +707,13 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         const now = audioCtx.currentTime;
-        if (type === 'click') {
+        if (type === 'hover') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(640, now); osc.frequency.exponentialRampToValueAtTime(760, now + 0.025);
+          gain.gain.setValueAtTime(0.018, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+        } else if (type === 'slide') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(240, now); osc.frequency.exponentialRampToValueAtTime(420, now + 0.09);
+          gain.gain.setValueAtTime(0.035, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        } else if (type === 'click') {
           osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
           gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
         } else if (type === 'send') {
@@ -656,21 +741,36 @@
       setTimeout(() => t.remove(), 3400);
     };
 
-    // --- Hover Collapsible Right Drawer ---
+    // --- Left Hover-Expandable Sidebar ---
+    const leftSidebar = document.getElementById('left-sidebar');
+    const leftPill = document.getElementById('left-tab-pill');
+    let closeLeftTimer = null;
+    function openLeft() {
+      clearTimeout(closeLeftTimer);
+      if (!leftSidebar.classList.contains('open')) window.playLauncherSfx('slide');
+      leftSidebar.classList.add('open');
+      leftPill.style.opacity = '0';
+    }
+    function scheduleCloseLeft() {
+      closeLeftTimer = setTimeout(() => { leftSidebar.classList.remove('open'); leftPill.style.opacity = '1'; }, 280);
+    }
+    document.getElementById('left-hover-zone').addEventListener('mouseenter', openLeft);
+    leftPill.addEventListener('mouseenter', openLeft);
+    leftSidebar.addEventListener('mouseenter', () => clearTimeout(closeLeftTimer));
+    leftSidebar.addEventListener('mouseleave', scheduleCloseLeft);
+
+    // --- Right Hover-Expandable Chat Drawer ---
     const drawer = document.getElementById('social-drawer');
     const pill = document.getElementById('drawer-tab-pill');
     let closeDrawerTimer = null;
     function openDrawer() {
       clearTimeout(closeDrawerTimer);
-      if (!drawer.classList.contains('open')) window.playLauncherSfx('click');
+      if (!drawer.classList.contains('open')) window.playLauncherSfx('slide');
       drawer.classList.add('open');
       pill.style.opacity = '0';
     }
     function scheduleCloseDrawer() {
-      closeDrawerTimer = setTimeout(() => {
-        drawer.classList.remove('open');
-        pill.style.opacity = '1';
-      }, 280);
+      closeDrawerTimer = setTimeout(() => { drawer.classList.remove('open'); pill.style.opacity = '1'; }, 280);
     }
     document.getElementById('right-hover-zone').addEventListener('mouseenter', openDrawer);
     pill.addEventListener('mouseenter', openDrawer);
@@ -679,10 +779,10 @@
 
     // --- Startup Tutorial ---
     const TUT_STEPS = [
-      { title: 'Welcome to Incari Launcher', body: 'Manage your IncariClient releases, chat with online friends, and keep isolated save profiles in one place.' },
-      { title: 'Hover Edge Chat & Server Copy', body: 'Move your mouse to the right edge of the screen anytime to slide out your online friends list, copy active server IPs, and send direct messages.' },
-      { title: 'Saved Instances & Multi-Tab Launch', body: 'Versions download once to your browser cache. Clicking Launch opens the client in a new tab by default so your launcher stays ready.' },
-      { title: 'Customize in Settings', body: 'Visit the Settings tab to toggle new-tab launching, adjust notification sounds, export save backups, or replay this guide.' }
+      { title: 'Welcome to Incari Launcher', body: 'Manage your IncariClient releases, chat with online friends, and keep isolated save profiles in one clean workspace.' },
+      { title: 'Hover Edge Navigation', body: 'Move your cursor to the left edge to open the navigation menu, or to the right edge to slide open online friends and live chat.' },
+      { title: 'Saved Instances & Multi-Tab Launch', body: 'Versions cache locally in your browser. Clicking Launch opens the client in a new tab by default so your launcher stays ready.' },
+      { title: 'Customize in Settings', body: 'Open the left menu and visit Settings to toggle new-tab launching, adjust sound effects, export save backups, or replay this guide.' }
     ];
     let tutIndex = 0;
     const tutOverlay = document.getElementById('tutorial-overlay');
@@ -704,6 +804,7 @@
     document.getElementById('tut-skip-btn').addEventListener('click', () => { localStorage.setItem(TUT_DONE_KEY, '1'); tutOverlay.classList.add('hidden'); });
     document.getElementById('replay-tut-btn').addEventListener('click', startTutorial);
     if (!localStorage.getItem(TUT_DONE_KEY)) startTutorial();
+
     // --- IndexedDB & Profile Isolation ---
     function getInstanceMeta() { return JSON.parse(localStorage.getItem(META_KEY) || '{}'); }
     function saveInstanceMeta(m) { localStorage.setItem(META_KEY, JSON.stringify(m)); }
@@ -831,6 +932,7 @@
     versionSelect.addEventListener('change', () => { window.playLauncherSfx('click'); refreshVersionState(); });
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('mouseenter', () => { if (!btn.classList.contains('active')) window.playLauncherSfx('hover'); });
       btn.addEventListener('click', () => {
         window.playLauncherSfx('click');
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
