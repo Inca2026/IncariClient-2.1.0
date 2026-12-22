@@ -1,0 +1,308 @@
+(() => {
+  const WS_URL = "wss://backend.incariclient.org/v1/ws";
+  const PROTOCOL_VERSION = 1;
+  const CLIENT_BUILD = "incari/0.1.6";
+  const STORAGE_KEY = "incari_chat_session_v1";
+
+  const COPY_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+  const CHECK_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+  const state = {
+    ws: null,
+    greeted: false,
+    signedIn: false,
+    nextId: 1,
+    pending: new Map(),
+    session: JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"),
+    friends: new Map(),
+    requests: new Map(),
+    conversations: new Map(),
+    selectedFid: null
+  };
+
+  function sendReq(type, payload = {}) {
+    return new Promise((resolve, reject) => {
+      if (!state.ws || state.ws.readyState !== WebSocket.OPEN) return reject(new Error("Offline"));
+      if (type !== "hello" && !state.greeted) return reject(new Error("Connecting..."));
+      const id = state.nextId++;
+      const timer = setTimeout(() => { state.pending.delete(id); reject(new Error("Timeout")); }, 15000);
+      state.pending.set(id, { resolve, reject, timer });
+      state.ws.send(JSON.stringify({ t: type, id, ...payload }));
+    });
+  }
+
+  function connect() {
+    if (state.ws && state.ws.readyState <= 1) return;
+    const ws = new WebSocket(WS_URL);
+    state.ws = ws;
+    state.greeted = false;
+    state.nextId = 1;
+
+    ws.onopen = async () => {
+      try {
+        await sendReq("hello", { v: PROTOCOL_VERSION, client: CLIENT_BUILD });
+        state.greeted = true;
+        updateConnBadge(true);
+        if (state.session?.token) {
+          const res = await sendReq("resume", { token: state.session.token });
+          onSignedIn(res.account?.username || state.session.username);
+        }
+      } catch { ws.close(); }
+    };
+
+    ws.onmessage = (e) => {
+      let msg;
+      try { msg = JSON.parse(e.data); } catch { return; }
+      if (typeof msg.id === "number" && state.pending.has(msg.id)) {
+        const entry = state.pending.get(msg.id);
+        state.pending.delete(msg.id);
+        clearTimeout(entry.timer);
+        msg.t === "ok" ? entry.resolve(msg) : entry.reject(new Error(msg.code || "error"));
+        return;
+      }
+      handleEvent(msg);
+    };
+
+    ws.onclose = () => {
+      updateConnBadge(false);
+      setTimeout(connect, 2500);
+    };
+  }
+
+  function updateConnBadge(ok) {
+    const el = document.getElementById("incari-net-status");
+    if (el) el.textContent = ok ? "Connected to Incari" : "Reconnecting...";
+  }
+
+  function onSignedIn(username) {
+    state.signedIn = true;
+    document.getElementById("auth-logged-out").classList.add("hidden");
+    document.getElementById("auth-logged-in").classList.remove("hidden");
+    document.getElementById("signed-in-user").textContent = username;
+    const uInput = document.getElementById("username-input");
+    if (uInput && uInput.value !== username) {
+      uInput.value = username;
+      uInput.dispatchEvent(new Event("change"));
+    }
+    loadFriends();
+  }
+  async function loadFriends() {
+    const res = await sendReq("friends");
+    state.friends.clear();
+    state.requests.clear();
+    (res.friends || []).forEach((f) => {
+      state.friends.set(f.fid, {
+        fid: f.fid,
+        username: f.username,
+        displayName: f.displayName || f.profile?.displayName || f.username,
+        online: Boolean(f.online),
+        server: f.server || null
+      });
+      if (!state.conversations.has(f.fid)) {
+        state.conversations.set(f.fid, { messages: [], unread: f.unread || 0, loaded: false });
+      }
+    });
+    (res.requests || []).forEach((r) => state.requests.set(r.rid, r));
+    renderSocialDashboard();
+  }
+
+  function handleEvent(msg) {
+    if (msg.t === "friend" && msg.friend) {
+      const f = msg.friend;
+      state.friends.set(f.fid, {
+        fid: f.fid,
+        username: f.username,
+        displayName: f.displayName || f.profile?.displayName || f.username,
+        online: Boolean(f.online),
+        server: f.server || null
+      });
+      renderSocialDashboard();
+    } else if (msg.t === "request" && msg.rid) {
+      state.requests.set(msg.rid, msg);
+      renderSocialDashboard();
+    } else if (msg.t === "requestgone" && msg.rid) {
+      state.requests.delete(msg.rid);
+      renderSocialDashboard();
+    } else if (msg.t === "message" && msg.fid) {
+      const conv = state.conversations.get(msg.fid) || { messages: [], unread: 0, loaded: true };
+      conv.messages.push({ mine: false, text: msg.text, at: msg.at || Date.now() });
+      if (state.selectedFid !== msg.fid) conv.unread += 1;
+      else sendReq("read", { fid: msg.fid, mid: msg.mid }).catch(() => {});
+      state.conversations.set(msg.fid, conv);
+      renderSocialDashboard();
+      if (state.selectedFid === msg.fid) renderChatMessages();
+    } else if (msg.t === "signedout") {
+      signOutLocal();
+    }
+  }
+
+  function signOutLocal() {
+    state.signedIn = false;
+    state.session = null;
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById("auth-logged-in").classList.add("hidden");
+    document.getElementById("auth-logged-out").classList.remove("hidden");
+    renderSocialDashboard();
+  }
+
+  window.copyServerIP = async (ip, btn) => {
+    await navigator.clipboard.writeText(ip);
+    btn.innerHTML = CHECK_SVG;
+    setTimeout(() => { btn.innerHTML = COPY_SVG; }, 1600);
+  };
+
+  window.openFriendChat = async (fid) => {
+    state.selectedFid = fid;
+    const conv = state.conversations.get(fid) || { messages: [], unread: 0, loaded: false };
+    conv.unread = 0;
+    state.conversations.set(fid, conv);
+    renderSocialDashboard();
+
+    const f = state.friends.get(fid);
+    document.getElementById("dm-peer-title").textContent = f ? `Chat with ${f.displayName}` : "Direct Message";
+    if (!conv.loaded) {
+      const res = await sendReq("history", { fid });
+      conv.messages = (res.messages || []).sort((a, b) => a.at - b.at).map((m) => ({
+        mine: m.from === "me", text: m.text, at: m.at
+      }));
+      conv.loaded = true;
+    }
+    renderChatMessages();
+  };
+
+  window.respondFriendReq = async (rid, action) => {
+    const res = await sendReq(action, { rid });
+    state.requests.delete(rid);
+    if (action === "accept" && res.friend) {
+      const f = res.friend;
+      state.friends.set(f.fid, {
+        fid: f.fid,
+        username: f.username,
+        displayName: f.displayName || f.username,
+        online: Boolean(f.online),
+        server: f.server || null
+      });
+    }
+    renderSocialDashboard();
+  };
+  function escapeText(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderSocialDashboard() {
+    const onlineFriends = Array.from(state.friends.values()).filter((f) => f.online);
+    const offlineFriends = Array.from(state.friends.values()).filter((f) => !f.online);
+    const sorted = [...onlineFriends, ...offlineFriends];
+
+    document.getElementById("online-count").textContent = onlineFriends.length;
+
+    const sideList = document.getElementById("friends-list");
+    sideList.innerHTML = sorted.length ? sorted.map((f) => `
+      <div class="friend-item" style="cursor:pointer;" onclick="document.querySelector('[data-tab=social]').click(); window.openFriendChat('${f.fid}')">
+        <div style="min-width:0;">
+          <div><span class="dot" style="background:${f.online ? "#3fb950" : "#6e7681"};"></span>${escapeText(f.displayName)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-left:16px;">${f.online ? escapeText(f.server || "Online") : "Offline"}</div>
+        </div>
+        ${f.online && f.server ? `<button class="btn-small" style="margin:0;padding:4px 6px;" title="Copy Server: ${escapeText(f.server)}" onclick="event.stopPropagation(); window.copyServerIP('${f.server.replace(/'/g, "\\'")}', this)">${COPY_SVG}</button>` : ""}
+      </div>
+    `).join("") : `<div style="font-size:12px;color:var(--muted);">Sign in to see friends</div>`;
+
+    const dashFriends = document.getElementById("dash-friends-list");
+    if (!dashFriends) return;
+
+    const reqHtml = Array.from(state.requests.values()).map((r) => `
+      <div class="info-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:10px 14px;">
+        <span><strong>${escapeText(r.label || "Player")}</strong> (${r.incoming ? "Incoming Request" : "Pending"})</span>
+        <div>
+          ${r.incoming ? `<button class="btn-small" style="margin:0;" onclick="window.respondFriendReq('${r.rid}','accept')">Accept</button>` : ""}
+          <button class="btn-small" style="margin:0;" onclick="window.respondFriendReq('${r.rid}','decline')">Decline</button>
+        </div>
+      </div>
+    `).join("");
+
+    const friendsHtml = sorted.map((f) => {
+      const conv = state.conversations.get(f.fid) || { unread: 0 };
+      return `
+        <div class="info-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:12px 14px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">
+              <span class="dot" style="background:${f.online ? "#3fb950" : "#6e7681"};"></span>${escapeText(f.displayName)}
+              ${conv.unread > 0 ? `<span class="brand-badge" style="margin-left:6px;">${conv.unread} new</span>` : ""}
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+              ${f.online ? (f.server ? `Playing on: <code style="color:var(--text);">${escapeText(f.server)}</code>` : "Online in Launcher") : "Offline"}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${f.online && f.server ? `<button class="btn-small" style="margin:0;display:inline-flex;align-items:center;gap:5px;" title="Copy Server Address" onclick="window.copyServerIP('${f.server.replace(/'/g, "\\'")}', this)">${COPY_SVG} Copy IP</button>` : ""}
+            <button class="btn-small" style="margin:0;" onclick="window.openFriendChat('${f.fid}')">Chat</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    dashFriends.innerHTML = reqHtml + (friendsHtml || `<p style="color:var(--muted);font-size:13px;">No friends added yet.</p>`);
+  }
+
+  function renderChatMessages() {
+    const box = document.getElementById("dm-chat-log");
+    if (!box || !state.selectedFid) return;
+    const conv = state.conversations.get(state.selectedFid) || { messages: [] };
+    box.innerHTML = conv.messages.map((m) => `
+      <div class="chat-msg" style="align-self:${m.mine ? "flex-end" : "flex-start"};background:${m.mine ? "#1f3a60" : "var(--panel)"};max-width:78%;">
+        <div>${escapeText(m.text)}</div>
+      </div>
+    `).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    connect();
+
+    document.getElementById("incari-login-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const u = document.getElementById("login-user").value.trim();
+      const p = document.getElementById("login-pass").value;
+      const errEl = document.getElementById("login-err");
+      errEl.textContent = "";
+      try {
+        const res = await sendReq("signin", { username: u, password: p });
+        const canonical = res.account?.username || u;
+        state.session = { username: canonical, token: res.token };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.session));
+        onSignedIn(canonical);
+      } catch (err) {
+        errEl.textContent = `Sign-in failed: ${err.message}`;
+      }
+    });
+
+    document.getElementById("incari-logout-btn")?.addEventListener("click", async () => {
+      try { await sendReq("signout", { everywhere: false }); } catch {}
+      signOutLocal();
+    });
+
+    document.getElementById("dash-add-friend-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("dash-add-friend-input");
+      const name = input.value.trim();
+      if (!name) return;
+      try {
+        await sendReq("befriend", { username: name });
+        input.value = "";
+        loadFriends();
+      } catch (err) { alert(`Could not add friend: ${err.message}`); }
+    });
+
+    document.getElementById("dm-chat-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("dm-chat-input");
+      const text = input.value.trim();
+      if (!text || !state.selectedFid) return;
+      input.value = "";
+      const conv = state.conversations.get(state.selectedFid);
+      conv.messages.push({ mine: true, text, at: Date.now() });
+      renderChatMessages();
+      await sendReq("send", { fid: state.selectedFid, text });
+    });
+  });
+})();
