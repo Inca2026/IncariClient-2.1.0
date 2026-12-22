@@ -1,8 +1,17 @@
 [
+
   {
     "id": "2.1.0",
     "name": "IncariClient 2.1.0 (Latest)",
     "notes": "Full offline client build.",
     "parts": 7
+  },
+  {
+    "id": "tuff-wasm",
+    "name": "Tuffclient WASM (Latest)",
+    "notes": "Minecraft 1.12.2 WASM with some extra stuff.",
+    "parts": 0
   }
+
 ]
+
