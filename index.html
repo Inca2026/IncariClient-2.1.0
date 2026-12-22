@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loading Application...</title>
+  <title>Loading IncariClient...</title>
   <style>
     :root {
       --bg: #0d1117;
@@ -112,19 +112,19 @@
 
   <script>
     const CONFIG = {
-      // Change this version string whenever you deploy an updated build
-      CACHE_VERSION: 'v1.0.0',
-      DB_NAME: 'AppBundleCache',
+      // Change this version string whenever you upload an updated build
+      CACHE_VERSION: 'v2.1.0',
+      DB_NAME: 'IncariClientCache',
       STORE_NAME: 'bundles',
-      // Exact filenames in order
+      // Matches your exact filenames in GitHub
       PARTS: [
-        'part1.txt',
-        'part2.txt',
-        'part3.txt',
-        'part4.txt',
-        'part5.txt',
-        'part6.txt',
-        'part7.txt'
+        'offline (6).html.part1',
+        'offline (6).html.part2',
+        'offline (6).html.part3',
+        'offline (6).html.part4',
+        'offline (6).html.part5',
+        'offline (6).html.part6',
+        'offline (6).html.part7'
       ],
       // Fallback total size in bytes (~136.29 MB) if Content-Length header is omitted
       ESTIMATED_TOTAL_BYTES: 142910423
@@ -184,17 +184,17 @@
         await new Promise((resolve, reject) => {
           const tx = db.transaction(CONFIG.STORE_NAME, 'readwrite');
           const store = tx.objectStore(CONFIG.STORE_NAME);
-          store.clear(); // Remove older versions to save disk space
+          store.clear();
           const req = store.put(blob, key);
           req.onsuccess = () => resolve();
           req.onerror = () => reject(req.error);
         });
       } catch (e) {
-        console.warn('Cache write skipped (storage full or private browsing):', e);
+        console.warn('Cache write skipped:', e);
       }
     }
 
-    ui.clearBtn.addEventListener('click', async () => {
+    ui.clearBtn.addEventListener('click', () => {
       indexedDB.deleteDatabase(CONFIG.DB_NAME);
       location.reload();
     });
@@ -212,7 +212,6 @@
         })
       );
 
-      // Calculate exact total size from headers if available
       let totalBytes = 0;
       let hasAllLengths = true;
       for (const res of responses) {
@@ -224,7 +223,6 @@
 
       let loadedBytes = 0;
 
-      // Read all 7 streams concurrently while preserving exact array order
       const partBuffers = await Promise.all(
         responses.map(async (res) => {
           const reader = res.body.getReader();
@@ -261,7 +259,6 @@
         ui.status.textContent = 'Launching...';
         const fullHtml = await htmlBlob.text();
 
-        // Replace loader document with the decoded application
         document.open();
         document.write(fullHtml);
         document.close();
