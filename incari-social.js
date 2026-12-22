@@ -5,12 +5,13 @@
   const STORAGE_KEY = "incari_chat_session_v1";
 
   const COPY_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
-  const CHECK_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+  const CHECK_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38d9a9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
   const state = {
     ws: null,
     greeted: false,
     signedIn: false,
+    guestMode: false,
     nextId: 1,
     pending: new Map(),
     session: JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"),
@@ -72,19 +73,30 @@
   function updateConnBadge(ok) {
     const el = document.getElementById("incari-net-status");
     if (el) el.textContent = ok ? "Connected to Incari" : "Reconnecting...";
+    const loginDot = document.getElementById("login-conn-status");
+    if (loginDot) loginDot.textContent = ok ? "Incari Servers Online" : "Connecting to Incari...";
   }
 
   function onSignedIn(username) {
     state.signedIn = true;
-    document.getElementById("auth-logged-out").classList.add("hidden");
-    document.getElementById("auth-logged-in").classList.remove("hidden");
+    state.guestMode = false;
+    document.getElementById("auth-overlay")?.classList.add("hidden");
     document.getElementById("signed-in-user").textContent = username;
-    const uInput = document.getElementById("username-input");
-    if (uInput && uInput.value !== username) {
-      uInput.value = username;
-      uInput.dispatchEvent(new Event("change"));
-    }
+    document.getElementById("account-role-label").textContent = "Incari Account";
+    document.getElementById("incari-logout-btn").textContent = "Sign Out";
+    if (window.setLauncherProfile) window.setLauncherProfile(username);
     loadFriends();
+  }
+
+  function enterGuestMode() {
+    state.signedIn = false;
+    state.guestMode = true;
+    document.getElementById("auth-overlay")?.classList.add("hidden");
+    document.getElementById("signed-in-user").textContent = "Guest";
+    document.getElementById("account-role-label").textContent = "Local Guest (Sign in recommended)";
+    document.getElementById("incari-logout-btn").textContent = "Sign In";
+    if (window.setLauncherProfile) window.setLauncherProfile("Guest");
+    renderSocialDashboard();
   }
   async function loadFriends() {
     const res = await sendReq("friends");
@@ -119,6 +131,7 @@
       renderSocialDashboard();
     } else if (msg.t === "request" && msg.rid) {
       state.requests.set(msg.rid, msg);
+      if (window.showToast) window.showToast(`Friend request from ${msg.label || "Player"}`);
       renderSocialDashboard();
     } else if (msg.t === "requestgone" && msg.rid) {
       state.requests.delete(msg.rid);
@@ -126,8 +139,13 @@
     } else if (msg.t === "message" && msg.fid) {
       const conv = state.conversations.get(msg.fid) || { messages: [], unread: 0, loaded: true };
       conv.messages.push({ mine: false, text: msg.text, at: msg.at || Date.now() });
-      if (state.selectedFid !== msg.fid) conv.unread += 1;
-      else sendReq("read", { fid: msg.fid, mid: msg.mid }).catch(() => {});
+      const sender = state.friends.get(msg.fid)?.displayName || "Friend";
+      if (state.selectedFid !== msg.fid) {
+        conv.unread += 1;
+        if (window.showToast) window.showToast(`${sender}: ${msg.text}`);
+      } else {
+        sendReq("read", { fid: msg.fid, mid: msg.mid }).catch(() => {});
+      }
       state.conversations.set(msg.fid, conv);
       renderSocialDashboard();
       if (state.selectedFid === msg.fid) renderChatMessages();
@@ -140,15 +158,17 @@
     state.signedIn = false;
     state.session = null;
     localStorage.removeItem(STORAGE_KEY);
-    document.getElementById("auth-logged-in").classList.add("hidden");
-    document.getElementById("auth-logged-out").classList.remove("hidden");
+    document.getElementById("auth-overlay")?.classList.remove("hidden");
     renderSocialDashboard();
   }
 
   window.copyServerIP = async (ip, btn) => {
     await navigator.clipboard.writeText(ip);
-    btn.innerHTML = CHECK_SVG;
-    setTimeout(() => { btn.innerHTML = COPY_SVG; }, 1600);
+    btn.innerHTML = CHECK_SVG + (btn.dataset.label ? ` ${btn.dataset.label}` : "");
+    if (window.showToast) window.showToast(`Copied server IP: ${ip}`);
+    setTimeout(() => {
+      btn.innerHTML = COPY_SVG + (btn.dataset.label ? ` ${btn.dataset.label}` : "");
+    }, 1600);
   };
 
   window.openFriendChat = async (fid) => {
@@ -198,20 +218,30 @@
 
     const sideList = document.getElementById("friends-list");
     sideList.innerHTML = sorted.length ? sorted.map((f) => `
-      <div class="friend-item" style="cursor:pointer;" onclick="document.querySelector('[data-tab=social]').click(); window.openFriendChat('${f.fid}')">
+      <div class="friend-item anim-fade" onclick="document.querySelector('[data-tab=social]').click(); window.openFriendChat('${f.fid}')">
         <div style="min-width:0;">
-          <div><span class="dot" style="background:${f.online ? "#3fb950" : "#6e7681"};"></span>${escapeText(f.displayName)}</div>
+          <div><span class="dot" style="background:${f.online ? "#38d9a9" : "#6e7681"};"></span>${escapeText(f.displayName)}</div>
           <div style="font-size:11px;color:var(--muted);margin-left:16px;">${f.online ? escapeText(f.server || "Online") : "Offline"}</div>
         </div>
         ${f.online && f.server ? `<button class="btn-small" style="margin:0;padding:4px 6px;" title="Copy Server: ${escapeText(f.server)}" onclick="event.stopPropagation(); window.copyServerIP('${f.server.replace(/'/g, "\\'")}', this)">${COPY_SVG}</button>` : ""}
       </div>
-    `).join("") : `<div style="font-size:12px;color:var(--muted);">Sign in to see friends</div>`;
+    `).join("") : `<div style="font-size:12px;color:var(--muted);">${state.guestMode ? "Sign in to view friends" : "No friends online"}</div>`;
 
     const dashFriends = document.getElementById("dash-friends-list");
     if (!dashFriends) return;
 
+    if (!state.signedIn) {
+      dashFriends.innerHTML = `
+        <div class="info-card" style="text-align:center;padding:24px;">
+          <p style="margin-bottom:12px;">Sign in to your Incari account to view online friends, copy server IPs, and message players.</p>
+          <button class="btn-primary" onclick="document.getElementById('auth-overlay').classList.remove('hidden')">Sign In Now</button>
+        </div>
+      `;
+      return;
+    }
+
     const reqHtml = Array.from(state.requests.values()).map((r) => `
-      <div class="info-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:10px 14px;">
+      <div class="info-card anim-fade" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:10px 14px;">
         <span><strong>${escapeText(r.label || "Player")}</strong> (${r.incoming ? "Incoming Request" : "Pending"})</span>
         <div>
           ${r.incoming ? `<button class="btn-small" style="margin:0;" onclick="window.respondFriendReq('${r.rid}','accept')">Accept</button>` : ""}
@@ -223,18 +253,18 @@
     const friendsHtml = sorted.map((f) => {
       const conv = state.conversations.get(f.fid) || { unread: 0 };
       return `
-        <div class="info-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:12px 14px;">
+        <div class="info-card anim-fade" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:12px 14px;">
           <div>
             <div style="font-weight:700;font-size:14px;">
-              <span class="dot" style="background:${f.online ? "#3fb950" : "#6e7681"};"></span>${escapeText(f.displayName)}
+              <span class="dot" style="background:${f.online ? "#38d9a9" : "#6e7681"};"></span>${escapeText(f.displayName)}
               ${conv.unread > 0 ? `<span class="brand-badge" style="margin-left:6px;">${conv.unread} new</span>` : ""}
             </div>
             <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-              ${f.online ? (f.server ? `Playing on: <code style="color:var(--text);">${escapeText(f.server)}</code>` : "Online in Launcher") : "Offline"}
+              ${f.online ? (f.server ? `Playing on: <code style="color:var(--accent);">${escapeText(f.server)}</code>` : "Online in Launcher") : "Offline"}
             </div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
-            ${f.online && f.server ? `<button class="btn-small" style="margin:0;display:inline-flex;align-items:center;gap:5px;" title="Copy Server Address" onclick="window.copyServerIP('${f.server.replace(/'/g, "\\'")}', this)">${COPY_SVG} Copy IP</button>` : ""}
+            ${f.online && f.server ? `<button class="btn-small" data-label="Copy IP" style="margin:0;display:inline-flex;align-items:center;gap:5px;" onclick="window.copyServerIP('${f.server.replace(/'/g, "\\'")}', this)">${COPY_SVG} Copy IP</button>` : ""}
             <button class="btn-small" style="margin:0;" onclick="window.openFriendChat('${f.fid}')">Chat</button>
           </div>
         </div>
@@ -249,7 +279,7 @@
     if (!box || !state.selectedFid) return;
     const conv = state.conversations.get(state.selectedFid) || { messages: [] };
     box.innerHTML = conv.messages.map((m) => `
-      <div class="chat-msg" style="align-self:${m.mine ? "flex-end" : "flex-start"};background:${m.mine ? "#1f3a60" : "var(--panel)"};max-width:78%;">
+      <div class="chat-msg anim-fade" style="align-self:${m.mine ? "flex-end" : "flex-start"};background:${m.mine ? "rgba(56, 217, 169, 0.18)" : "var(--panel)"};border:1px solid ${m.mine ? "rgba(56, 217, 169, 0.4)" : "var(--border)"};max-width:78%;">
         <div>${escapeText(m.text)}</div>
       </div>
     `).join("");
@@ -271,14 +301,24 @@
         state.session = { username: canonical, token: res.token };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.session));
         onSignedIn(canonical);
+        if (window.showToast) window.showToast(`Welcome back, ${canonical}!`);
       } catch (err) {
         errEl.textContent = `Sign-in failed: ${err.message}`;
       }
     });
 
+    document.getElementById("skip-signin-btn")?.addEventListener("click", () => {
+      enterGuestMode();
+      if (window.showToast) window.showToast("Continuing as Guest — Sign in anytime from the sidebar");
+    });
+
     document.getElementById("incari-logout-btn")?.addEventListener("click", async () => {
-      try { await sendReq("signout", { everywhere: false }); } catch {}
-      signOutLocal();
+      if (state.signedIn) {
+        try { await sendReq("signout", { everywhere: false }); } catch {}
+        signOutLocal();
+      } else {
+        document.getElementById("auth-overlay")?.classList.remove("hidden");
+      }
     });
 
     document.getElementById("dash-add-friend-form")?.addEventListener("submit", async (e) => {
@@ -290,6 +330,7 @@
         await sendReq("befriend", { username: name });
         input.value = "";
         loadFriends();
+        if (window.showToast) window.showToast(`Friend request sent to ${name}`);
       } catch (err) { alert(`Could not add friend: ${err.message}`); }
     });
 
