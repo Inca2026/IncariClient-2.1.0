@@ -232,8 +232,8 @@
       color: #071419;
       border: none;
       border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 12.5px;
+      padding: 9px 15px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s, transform 0.1s;
@@ -408,33 +408,6 @@
     </div>
   </div>
 
-  <!-- BUILT-IN CREATE / EDIT INSTANCE MODAL -->
-  <div id="instance-modal" class="overlay-backdrop hidden">
-    <div class="modal-card" style="max-width:430px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h2 id="inst-modal-title" style="font-size:18px;">Create New Instance</h2>
-        <button type="button" id="inst-modal-close" class="btn-small" style="margin:0;">Cancel</button>
-      </div>
-      <form id="instance-form" style="display:flex;flex-direction:column;gap:12px;">
-        <input type="hidden" id="inst-edit-id" />
-        <div>
-          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:5px;">INSTANCE NAME</label>
-          <input id="inst-name-input" type="text" placeholder="e.g., Survival SMP or Experimental Build" required />
-        </div>
-        <div>
-          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:5px;">GAME VERSION</label>
-          <select id="inst-version-select"></select>
-        </div>
-        <div>
-          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:5px;">NOTES / DESCRIPTION (OPTIONAL)</label>
-          <input id="inst-notes-input" type="text" placeholder="Custom keybinds, server IP, or notes..." />
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
-          <button type="submit" class="btn-primary">Save Instance</button>
-        </div>
-      </form>
-    </div>
-  </div>
   <!-- FIRST-TIME STARTUP TUTORIAL MODAL -->
   <div id="tutorial-overlay" class="overlay-backdrop hidden">
     <div class="modal-card" style="max-width:450px;">
@@ -466,13 +439,12 @@
     </div>
     <nav class="nav-tabs">
       <button class="nav-btn active" data-tab="play">Play & Releases</button>
-      <button class="nav-btn" data-tab="cache">Saved Instances</button>
+      <button class="nav-btn" data-tab="cache">Cached Versions</button>
       <button class="nav-btn" data-tab="social">Friends & Servers</button>
       <button class="nav-btn" data-tab="settings">Settings</button>
     </nav>
     <div style="font-size:11px;color:var(--muted);text-align:center;">Move cursor away to hide</div>
   </aside>
-
   <!-- CENTER FULL-WIDTH MAIN CONTENT -->
   <main class="main">
     <div class="top-strip">
@@ -492,44 +464,34 @@
           <p id="version-notes">Full offline client build.</p>
           <div class="meta-pills">
             <span class="meta-pill" id="hero-ver-pill">Version 2.1.0</span>
-            <span class="meta-pill">Standard Release Save</span>
+            <span class="meta-pill">Cloudflare Edge CDN</span>
             <span class="meta-pill">IndexedDB Local Cache</span>
           </div>
         </div>
         <div class="card-grid">
           <div class="info-card">
-            <h3>Direct Version Launch</h3>
-            <p>Select any official IncariClient release at the bottom and click Launch to jump straight into the standard build.</p>
-          </div>
-          <div class="info-card">
-            <h3>Experimental Instances</h3>
-            <p>Want separate worlds, keybinds, or test profiles? Open <strong>Saved Instances</strong> from the left menu to create and launch isolated instances.</p>
+            <h3>Instant Local Launch</h3>
+            <p>Select any official IncariClient release below. Once downloaded, builds stay cached in your browser for instant launches.</p>
           </div>
           <div class="info-card">
             <h3>Edge Navigation & Chat</h3>
-            <p>Hover the right edge anytime to view online friends, copy active server IPs, and send direct messages.</p>
+            <p>Hover the left edge to switch tabs or the right edge to view online friends, copy active server IPs, and send direct messages.</p>
+          </div>
+          <div class="info-card">
+            <h3>Multi-Tab Play</h3>
+            <p>Launching opens your game in a dedicated browser tab by default so your launcher stays ready in the background.</p>
           </div>
         </div>
       </section>
 
       <section id="tab-cache" class="hidden anim-fade">
         <div class="hero">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
-            <div>
-              <h1>Saved Instances</h1>
-              <p>Create isolated experimental instances with separate worlds & settings, and launch them directly from here.</p>
-            </div>
-            <button type="button" class="btn-primary" id="new-instance-btn">+ New Instance</button>
-          </div>
-          <div id="instance-list" style="margin-top:16px;"></div>
-          <input type="file" id="import-file-input" accept=".json" class="hidden" />
-
-          <div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--border);">
-            <h3 style="font-size:13px;text-transform:uppercase;color:var(--muted);letter-spacing:0.6px;margin-bottom:10px;">Downloaded Version Bundles</h3>
-            <div id="cache-list"></div>
-          </div>
+          <h1>Cached Versions</h1>
+          <p>Manage locally downloaded IncariClient bundles or clear cache storage to force a fresh download.</p>
+          <div id="cache-list" style="margin-top:16px;"></div>
         </div>
       </section>
+
       <section id="tab-social" class="hidden anim-fade">
         <div class="hero" style="padding:24px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -559,7 +521,7 @@
       <section id="tab-settings" class="hidden anim-fade">
         <div class="hero">
           <h1>Launcher Settings</h1>
-          <p>Configure launch behavior, notifications, audio feedback, and your Incari account.</p>
+          <p>Configure launch behavior, notifications, synth sound effects, and your Incari account.</p>
           <div style="margin-top:14px;">
             <div class="setting-row">
               <div>
@@ -582,7 +544,7 @@
             <div class="setting-row">
               <div>
                 <strong>Launcher Sound Effects</strong>
-                <div style="font-size:12px;color:var(--muted);">Subtle UI clicks, hover ticks, drawer slides, and launch chimes.</div>
+                <div style="font-size:12px;color:var(--muted);">Synth sawtooth UI clicks, hover ticks, drawer slides, and launch chimes.</div>
               </div>
               <input type="checkbox" id="opt-sfx" checked style="width:18px;height:18px;accent-color:var(--accent);" />
             </div>
@@ -646,7 +608,6 @@
     let VERSIONS = {};
     const DB_NAME = 'IncariLauncherDB';
     const STORE_NAME = 'builds';
-    const INSTANCES_KEY = '__incari_custom_instances__';
     const SETTINGS_KEY = '__incari_launcher_settings__';
     const TUT_DONE_KEY = '__incari_tutorial_seen__';
 
@@ -673,36 +634,71 @@
     }
     [optNewTab, optNotifMode, optSfx].forEach((el) => el.addEventListener('change', () => { saveSettings(); window.playLauncherSfx('click'); }));
 
-    // --- Web Audio UI Sound Effects ---
+    // --- Web Audio Sawtooth Synth Sound Effects ---
     let audioCtx = null;
     window.playLauncherSfx = (type = 'click') => {
       if (!settings.sfx && type !== 'pop') return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
         const now = audioCtx.currentTime;
+
+        osc.type = 'sawtooth';
+        filter.type = 'lowpass';
+
         if (type === 'hover') {
-          osc.type = 'sine'; osc.frequency.setValueAtTime(640, now); osc.frequency.exponentialRampToValueAtTime(760, now + 0.025);
-          gain.gain.setValueAtTime(0.018, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+          filter.frequency.setValueAtTime(1400, now);
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(480, now + 0.03);
+          gain.gain.setValueAtTime(0.014, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.035);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.04);
         } else if (type === 'slide') {
-          osc.type = 'sine'; osc.frequency.setValueAtTime(240, now); osc.frequency.exponentialRampToValueAtTime(420, now + 0.09);
-          gain.gain.setValueAtTime(0.035, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          filter.frequency.setValueAtTime(900, now);
+          filter.frequency.exponentialRampToValueAtTime(1800, now + 0.1);
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(310, now + 0.1);
+          gain.gain.setValueAtTime(0.028, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.11);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.12);
         } else if (type === 'click') {
-          osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
-          gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          filter.frequency.setValueAtTime(1600, now);
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(210, now + 0.05);
+          gain.gain.setValueAtTime(0.038, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.06);
         } else if (type === 'send') {
-          osc.type = 'triangle'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(680, now + 0.07);
-          gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          filter.frequency.setValueAtTime(1800, now);
+          osc.frequency.setValueAtTime(330, now);
+          osc.frequency.exponentialRampToValueAtTime(550, now + 0.08);
+          gain.gain.setValueAtTime(0.042, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.1);
         } else if (type === 'pop') {
-          osc.type = 'sine'; osc.frequency.setValueAtTime(660, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.11);
-          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          filter.frequency.setValueAtTime(2000, now);
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.13);
+          gain.gain.setValueAtTime(0.048, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.19);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.2);
         } else if (type === 'launch') {
-          osc.type = 'sine'; osc.frequency.setValueAtTime(360, now); osc.frequency.exponentialRampToValueAtTime(720, now + 0.22);
-          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          filter.frequency.setValueAtTime(800, now);
+          filter.frequency.exponentialRampToValueAtTime(2600, now + 0.26);
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.26);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.32);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.34);
         }
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.3);
       } catch {}
     };
 
@@ -739,10 +735,10 @@
 
     // --- Startup Tutorial ---
     const TUT_STEPS = [
-      { title: 'Welcome to Incari Launcher', body: 'Select any official IncariClient version at the bottom to jump straight in, or create isolated experimental instances.' },
-      { title: 'Saved Instances for Experiments', body: 'Open Saved Instances from the left menu to create custom instances—each with completely separate worlds, keybinds, and server lists.' },
-      { title: 'Hover Edge Chat & Server Copy', body: 'Move your cursor to the right edge anytime to view online friends, copy active server IPs, and send direct messages.' },
-      { title: 'Multi-Tab Play & Settings', body: 'Clicking Launch opens your game in a new tab by default. Customize launch behavior and sound effects in Settings.' }
+      { title: 'Welcome to Incari Launcher', body: 'Select any official IncariClient release at the bottom and click Launch to play immediately.' },
+      { title: 'Hover Edge Navigation', body: 'Move your cursor to the left edge anytime to open the navigation menu, or to the right edge to open online friends and live chat.' },
+      { title: 'Cached Versions & Multi-Tab Play', body: 'Builds download once to your browser cache for instant launches and open in a new tab by default.' },
+      { title: 'Customize in Settings', body: 'Open Settings from the left menu to toggle new-tab launching, adjust synth sound effects, or replay this guide.' }
     ];
     let tutIndex = 0;
     const tutOverlay = document.getElementById('tutorial-overlay');
@@ -764,7 +760,7 @@
     document.getElementById('tut-skip-btn').addEventListener('click', () => { localStorage.setItem(TUT_DONE_KEY, '1'); tutOverlay.classList.add('hidden'); });
     document.getElementById('replay-tut-btn').addEventListener('click', startTutorial);
     if (!localStorage.getItem(TUT_DONE_KEY)) startTutorial();
-    // --- IndexedDB & Custom Instances ---
+    // --- IndexedDB Version Cache & Launch Engine ---
     function getVersionFiles(verId, count) {
       if (!count || count <= 0) return [`versions/${verId}/index.html`];
       return Array.from({ length: count }, (_, i) => `versions/${verId}/part${i + 1}`);
@@ -789,54 +785,6 @@
       const db = await openDB();
       return new Promise((res) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).delete(ver); tx.oncomplete = () => res(); });
     }
-
-    let instances = JSON.parse(localStorage.getItem(INSTANCES_KEY) || '[]');
-    let importingInstanceId = null;
-    function saveInstancesList() { localStorage.setItem(INSTANCES_KEY, JSON.stringify(instances)); }
-
-    const instModal = document.getElementById('instance-modal');
-    function openInstanceModal(editId = null) {
-      window.playLauncherSfx('click');
-      const verDropdown = document.getElementById('inst-version-select');
-      verDropdown.innerHTML = Object.values(VERSIONS).map((v) => `<option value="${v.id}">${v.name || v.id} (${v.id})</option>`).join('');
-      if (editId) {
-        const inst = instances.find((i) => i.id === editId); if (!inst) return;
-        document.getElementById('inst-modal-title').textContent = 'Edit Instance';
-        document.getElementById('inst-edit-id').value = inst.id;
-        document.getElementById('inst-name-input').value = inst.name;
-        verDropdown.value = inst.versionId;
-        document.getElementById('inst-notes-input').value = inst.notes || '';
-      } else {
-        document.getElementById('inst-modal-title').textContent = 'Create New Instance';
-        document.getElementById('inst-edit-id').value = '';
-        document.getElementById('inst-name-input').value = '';
-        verDropdown.value = versionSelect.value || Object.keys(VERSIONS)[0] || '2.1.0';
-        document.getElementById('inst-notes-input').value = '';
-      }
-      instModal.classList.remove('hidden');
-    }
-
-    document.getElementById('new-instance-btn').addEventListener('click', () => openInstanceModal(null));
-    document.getElementById('inst-modal-close').addEventListener('click', () => { window.playLauncherSfx('click'); instModal.classList.add('hidden'); });
-    document.getElementById('instance-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      window.playLauncherSfx('click');
-      const editId = document.getElementById('inst-edit-id').value;
-      const name = document.getElementById('inst-name-input').value.trim();
-      const versionId = document.getElementById('inst-version-select').value;
-      const notes = document.getElementById('inst-notes-input').value.trim();
-      if (editId) {
-        const idx = instances.findIndex((i) => i.id === editId);
-        if (idx !== -1) instances[idx] = { ...instances[idx], name, versionId, notes };
-        window.notifyUser(`Updated "${name}"`);
-      } else {
-        instances.push({ id: 'inst_' + Date.now(), name, versionId, notes });
-        window.notifyUser(`Created instance "${name}"`);
-      }
-      saveInstancesList();
-      instModal.classList.add('hidden');
-      await refreshUI();
-    });
 
     async function initVersions() {
       try {
@@ -870,36 +818,13 @@
       bytesText.textContent = '';
       progressBar.style.width = cached ? '100%' : '0%';
 
-      const instListEl = document.getElementById('instance-list');
-      instListEl.innerHTML = instances.length ? '' : `<div class="info-card" style="color:var(--muted);font-size:13px;">No custom instances yet. Click <strong>+ New Instance</strong> to create an isolated save profile for experimenting.</div>`;
-      instances.forEach((inst) => {
-        const row = document.createElement('div');
-        row.className = 'info-card';
-        row.style.marginBottom = '10px';
-        row.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <div>
-              <strong>${inst.name}</strong> <span class="brand-badge" style="margin-left:6px;">${inst.versionId}</span>
-              <div style="font-size:12px;color:var(--muted);margin-top:4px;">${inst.notes || 'Isolated worlds & client settings'}</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <button class="btn-primary" onclick="launchTarget('${inst.versionId}', '${inst.id}', '${inst.name.replace(/'/g, "\\'")}')">Launch</button>
-              <button class="btn-small" style="margin:0;" onclick="openInstanceModal('${inst.id}')">Edit</button>
-              <button class="btn-small" style="margin:0;" onclick="exportInstSave('${inst.id}')">Export</button>
-              <button class="btn-small" style="margin:0;" onclick="triggerImportInstSave('${inst.id}')">Import</button>
-              <button class="btn-small" style="margin:0;color:#f85149;" onclick="deleteInstance('${inst.id}')">Delete</button>
-            </div>
-          </div>`;
-        instListEl.appendChild(row);
-      });
-
       const cacheList = document.getElementById('cache-list');
       cacheList.innerHTML = '';
       for (const [id, info] of Object.entries(VERSIONS)) {
         const item = await getBuild(id);
         const row = document.createElement('div');
         row.className = 'info-card';
-        row.style.marginBottom = '8px';
+        row.style.marginBottom = '10px';
         row.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div>
@@ -911,14 +836,24 @@
         cacheList.appendChild(row);
       }
     }
-    function buildIsolationScript(slotId, label) {
-      const prefix = `${slotId}__`;
-      return `<script>(function(){const P=${JSON.stringify(prefix)};window.__INCARI_INSTANCE__=${JSON.stringify(label)};if(window.indexedDB){const o=indexedDB.open.bind(indexedDB),d=indexedDB.deleteDatabase.bind(indexedDB);indexedDB.open=function(n,v){const s=String(n).startsWith(P)?n:P+n;return v!==undefined?o(s,v):o(s);};indexedDB.deleteDatabase=function(n){return d(String(n).startsWith(P)?n:P+n);};}const r=window.localStorage,s={getItem(k){return k==='incari_chat_session_v1'?r.getItem(k):r.getItem(P+k);},setItem(k,v){return k==='incari_chat_session_v1'?r.setItem(k,v):r.setItem(P+k,v);},removeItem(k){return k==='incari_chat_session_v1'?r.removeItem(k):r.removeItem(P+k);},clear(){const a=[];for(let i=0;i<r.length;i++){const k=r.key(i);if(k&&k.startsWith(P))a.push(k);}a.forEach(k=>r.removeItem(k));},key(x){const a=[];for(let i=0;i<r.length;i++){const k=r.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length));}return a[x]||null;},get length(){let c=0;for(let i=0;i<r.length;i++){const k=r.key(i);if(k&&k.startsWith(P))c++;}return c;}};try{Object.defineProperty(window,'localStorage',{value:s,configurable:true});}catch(e){}})();<\/script>`;
-    }
 
-    window.launchTarget = async (ver, slotId, label) => {
+    window.removeCached = async (ver) => { window.playLauncherSfx('click'); await deleteBuild(ver); window.notifyUser(`Cleared cache for ${ver}`); await refreshUI(); };
+    versionSelect.addEventListener('change', () => { window.playLauncherSfx('click'); refreshUI(); });
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('mouseenter', () => { if (!btn.classList.contains('active')) window.playLauncherSfx('hover'); });
+      btn.addEventListener('click', () => {
+        window.playLauncherSfx('click');
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['play', 'social', 'cache', 'settings'].forEach((t) => { document.getElementById(`tab-${t}`).classList.toggle('hidden', btn.dataset.tab !== t); });
+      });
+    });
+
+    playBtn.addEventListener('click', async () => {
       playBtn.disabled = true;
       window.playLauncherSfx('launch');
+      const ver = versionSelect.value;
       const info = VERSIONS[ver];
       try {
         let htmlBlob = await getBuild(ver);
@@ -947,61 +882,18 @@
           await saveBuild(ver, htmlBlob); await refreshUI();
         }
         const fullHtml = await htmlBlob.text();
-        const bridge = buildIsolationScript(slotId, label);
         if (settings.newTab) {
-          const url = URL.createObjectURL(new Blob([bridge + fullHtml], { type: 'text/html;charset=utf-8' }));
+          const url = URL.createObjectURL(new Blob([fullHtml], { type: 'text/html;charset=utf-8' }));
           window.open(url, '_blank');
-          statusText.textContent = `Launched ${label} in new tab`;
-          window.notifyUser(`Launched ${label} in a new tab`);
+          statusText.textContent = `Launched ${info.name || ver} in new tab`;
+          window.notifyUser(`Launched ${info.name || ver} in a new tab`);
         } else {
-          document.open(); document.write(bridge + fullHtml); document.close();
+          document.open(); document.write(fullHtml); document.close();
         }
       } catch (err) {
         statusText.textContent = `Error: ${err.message}`;
         progressBar.style.background = '#f85149';
       } finally { playBtn.disabled = false; }
-    };
-
-    window.openInstanceModal = openInstanceModal;
-    window.deleteInstance = async (id) => {
-      window.playLauncherSfx('click');
-      instances = instances.filter((i) => i.id !== id);
-      saveInstancesList();
-      window.notifyUser('Deleted instance');
-      await refreshUI();
-    };
-    window.exportInstSave = (id) => {
-      window.playLauncherSfx('click');
-      const inst = instances.find((i) => i.id === id);
-      const data = {}; const p = `${id}__`;
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(p)) data[k.slice(p.length)] = localStorage.getItem(k); }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
-      a.download = `${(inst?.name || id).replace(/\s+/g, '_')}_save.json`; a.click();
-    };
-    window.triggerImportInstSave = (id) => { window.playLauncherSfx('click'); importingInstanceId = id; document.getElementById('import-file-input').click(); };
-    document.getElementById('import-file-input').addEventListener('change', async (e) => {
-      const f = e.target.files[0]; if (!f || !importingInstanceId) return;
-      const parsed = JSON.parse(await f.text()); const p = `${importingInstanceId}__`;
-      Object.entries(parsed).forEach(([k, v]) => localStorage.setItem(p + k, v));
-      window.notifyUser('Imported instance save'); e.target.value = '';
-    });
-    window.removeCached = async (ver) => { window.playLauncherSfx('click'); await deleteBuild(ver); window.notifyUser(`Cleared cache for ${ver}`); await refreshUI(); };
-
-    versionSelect.addEventListener('change', () => { window.playLauncherSfx('click'); refreshUI(); });
-    playBtn.addEventListener('click', () => {
-      const ver = versionSelect.value; const info = VERSIONS[ver];
-      window.launchTarget(ver, `ver_${ver}`, info?.name || ver);
-    });
-
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('mouseenter', () => { if (!btn.classList.contains('active')) window.playLauncherSfx('hover'); });
-      btn.addEventListener('click', () => {
-        window.playLauncherSfx('click');
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        ['play', 'social', 'cache', 'settings'].forEach((t) => { document.getElementById(`tab-${t}`).classList.toggle('hidden', btn.dataset.tab !== t); });
-      });
     });
 
     initVersions();
