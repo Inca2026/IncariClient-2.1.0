@@ -25,14 +25,12 @@
       height: 100vh;
       overflow: hidden;
     }
-
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .anim-fade { animation: fadeSlideUp 0.22s ease-out forwards; }
 
-    /* Modals */
     .overlay-backdrop {
       position: fixed;
       inset: 0;
@@ -64,7 +62,6 @@
       margin: 14px 0 16px;
       line-height: 1.45;
     }
-    /* Left Hover-Expandable Navigation Drawer */
     .left-hover-zone { position: fixed; top: 0; left: 0; width: 24px; height: 100vh; z-index: 800; }
     .left-tab-pill {
       position: fixed;
@@ -158,7 +155,6 @@
       border-radius: 3px;
       background: var(--accent);
     }
-
     input, select {
       width: 100%;
       background: #090d14;
@@ -174,7 +170,6 @@
     optgroup { background: #0e131b; color: var(--accent); font-weight: 700; }
     option { background: #090d14; color: var(--text); font-weight: 400; }
 
-    /* Full-Screen Center Canvas */
     .main {
       height: 100vh;
       width: 100vw;
@@ -203,10 +198,10 @@
       background: linear-gradient(135deg, rgba(20, 28, 39, 0.92), rgba(14, 19, 27, 0.95));
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 28px 32px;
+      padding: 26px 30px;
       margin-bottom: 18px;
     }
-    .hero h1 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+    .hero h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
     .hero p { color: var(--muted); font-size: 14px; line-height: 1.55; }
     .meta-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
     .meta-pill {
@@ -218,7 +213,6 @@
       border-radius: 999px;
     }
     .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
-
     .info-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -229,7 +223,6 @@
     .info-card:hover { border-color: rgba(56, 217, 169, 0.3); background: var(--panel-hover); transform: translateY(-2px); }
     .info-card h3 { font-size: 14.5px; margin-bottom: 6px; }
     .info-card p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
-
     .btn-primary {
       background: var(--accent);
       color: #071419;
@@ -256,8 +249,8 @@
       margin-right: 6px;
       transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
-    .btn-small:hover { border-color: rgba(56, 217, 169, 0.5); color: var(--accent); background: rgba(56, 217, 169, 0.06); }
-    /* Centered Full-Width Version Launch Dock */
+    .btn-small:hover, .btn-small.active-toggle { border-color: rgba(56, 217, 169, 0.6); color: var(--accent); background: rgba(56, 217, 169, 0.1); }
+
     .launch-bar-wrap { padding: 0 44px 22px; max-width: 1240px; width: 100%; margin: 0 auto; }
     .launch-bar {
       background: rgba(15, 21, 30, 0.94);
@@ -265,11 +258,35 @@
       border-radius: 14px;
       padding: 14px 22px;
       display: grid;
-      grid-template-columns: 260px 1fr 165px;
+      grid-template-columns: 240px 1fr 220px 155px;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
+    .mini-player {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mini-controls { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .ctrl-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.06); color: var(--accent); }
+    .ctrl-btn.active { color: var(--accent); background: var(--accent-dim); }
+
     .play-btn {
       background: var(--accent);
       color: #061318;
@@ -283,7 +300,6 @@
       transition: background 0.15s, transform 0.12s;
     }
     .play-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
-    .play-btn:active:not(:disabled) { transform: scale(0.98); }
     .play-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .progress-wrap { width: 100%; }
@@ -291,7 +307,6 @@
     .track { width: 100%; height: 6px; background: #080b10; border-radius: 999px; overflow: hidden; }
     .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s ease-out; }
 
-    /* Right Hover-Expandable Social & Chat Drawer */
     .right-hover-zone { position: fixed; top: 0; right: 0; width: 24px; height: 100vh; z-index: 800; }
     .drawer-tab-pill {
       position: fixed;
@@ -343,31 +358,13 @@
       justify-content: space-between;
       align-items: center;
     }
-    .drawer-friends { max-height: 36%; overflow-y: auto; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    .drawer-chat { flex: 1; display: flex; flex-direction: column; padding: 12px; overflow: hidden; }
-    .friend-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: background 0.14s;
-    }
-    .friend-item:hover, .friend-item.active { background: rgba(255, 255, 255, 0.05); }
+    .lb-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .lb-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 11px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 10px; }
     .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 7px; }
     .chat-log { flex: 1; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
     .chat-msg { padding: 8px 11px; border-radius: 9px; line-height: 1.4; }
     .chat-form { display: flex; gap: 6px; }
-    .setting-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 16px;
-    }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); gap: 16px; }
     .setting-row:last-child { border-bottom: none; }
     .toast {
       position: fixed;
@@ -395,7 +392,7 @@
         <span class="brand-badge">Account</span>
       </div>
       <div class="rec-banner">
-        <strong>Incari Account Recommended:</strong> Signing in syncs online friends, displays active server IPs, and enables live hover chat.
+        <strong>Incari Account Recommended:</strong> Signing in syncs your custom music playlists across devices, updates your Leaderboard rank, and unlocks friend chat.
       </div>
       <form id="incari-login-form" style="display:flex;flex-direction:column;gap:10px;">
         <input id="login-user" type="text" placeholder="Incari Username" required />
@@ -409,6 +406,7 @@
       </div>
     </div>
   </div>
+
   <!-- FIRST-TIME STARTUP TUTORIAL MODAL -->
   <div id="tutorial-overlay" class="overlay-backdrop hidden">
     <div class="modal-card" style="max-width:450px;">
@@ -440,6 +438,7 @@
     </div>
     <nav class="nav-tabs">
       <button class="nav-btn active" data-tab="play">Play & Releases</button>
+      <button class="nav-btn" data-tab="music">Music & Playlists</button>
       <button class="nav-btn" data-tab="cache">Cached Versions</button>
       <button class="nav-btn" data-tab="social">Friends & Servers</button>
       <button class="nav-btn" data-tab="settings">Settings</button>
@@ -455,7 +454,7 @@
         <span class="brand-badge">Launcher</span>
       </div>
       <div style="font-size:12px;color:var(--muted);">
-        Hover left edge for <strong>Menu</strong> • Hover right edge for <strong>Online Chat</strong>
+        Hover left edge for <strong>Menu</strong> • Hover right edge for <strong>Leaderboard</strong>
       </div>
     </div>
 
@@ -472,16 +471,66 @@
         </div>
         <div class="card-grid">
           <div class="info-card">
-            <h3>Organized Client Selector</h3>
-            <p>Releases are grouped automatically by client in the bottom selector. Once downloaded, builds stay cached locally for instant boots.</p>
+            <h3>Custom Music & Playlists</h3>
+            <p>Open <strong>Music & Playlists</strong> in the left menu to build playlists from YouTube URLs, Spotify links, or MP3/WAV files—synced to your Incari account.</p>
           </div>
           <div class="info-card">
-            <h3>Edge Navigation & Chat</h3>
-            <p>Hover the left edge to switch tabs or the right edge to view online friends, copy active server IPs, and send direct messages.</p>
+            <h3>Live Leaderboard</h3>
+            <p>Hover the right edge of the launcher anytime to slide out the Incari player leaderboard and check active server statuses.</p>
           </div>
           <div class="info-card">
             <h3>Multi-Tab Play</h3>
-            <p>Launching opens your game in a dedicated browser tab by default so your launcher stays ready in the background.</p>
+            <p>Launching opens your game in a dedicated browser tab by default so your music player and launcher stay active in the background.</p>
+          </div>
+        </div>
+      </section>
+      <!-- MUSIC & PLAYLISTS TAB -->
+      <section id="tab-music" class="hidden anim-fade">
+        <div class="hero" style="padding:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+            <div>
+              <h1>Music & Custom Playlists</h1>
+              <p>Add YouTube URLs, Spotify links, or MP3/WAV files. Playlists automatically sync across devices when signed in.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="playlist-select" style="width:170px;"></select>
+              <button type="button" class="btn-primary" id="new-playlist-btn">+ Playlist</button>
+              <button type="button" class="btn-small" style="margin:0;color:#f85149;" id="del-playlist-btn">Delete</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 300px;gap:16px;">
+            <div>
+              <form id="add-url-track-form" style="display:flex;gap:8px;margin-bottom:10px;">
+                <input id="track-title-input" type="text" placeholder="Song title (optional)" style="width:180px;" />
+                <input id="track-url-input" type="text" placeholder="Paste YouTube or Spotify URL..." required />
+                <button type="submit" class="btn-primary">Add URL</button>
+              </form>
+              <div style="margin-bottom:14px;">
+                <button type="button" class="btn-small" style="margin:0;" id="upload-audio-btn">Upload MP3 / WAV File</button>
+                <input type="file" id="audio-file-input" accept="audio/mp3,audio/mpeg,audio/wav,audio/*" multiple class="hidden" />
+              </div>
+              <div id="playlist-tracks-list" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
+            <div style="background:#090d14;border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div style="font-size:11px;color:var(--accent);text-transform:uppercase;font-weight:700;margin-bottom:4px;">Now Playing</div>
+                <div id="player-now-title" style="font-size:14px;font-weight:700;margin-bottom:10px;">No track selected</div>
+                <div id="embed-stage" style="width:100%;height:152px;background:#0d131d;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;">
+                  Select a track to play
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+                <button type="button" class="btn-small" id="btn-shuffle" style="margin:0;" title="Shuffle">Shuffle</button>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn-small" id="btn-prev" style="margin:0;">Prev</button>
+                  <button type="button" class="btn-primary" id="btn-play-pause" style="padding:6px 12px;">Play</button>
+                  <button type="button" class="btn-small" id="btn-next" style="margin:0;">Skip</button>
+                </div>
+                <button type="button" class="btn-small" id="btn-loop" style="margin:0;" title="Loop Playlist">Loop</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -508,7 +557,7 @@
               <div id="dash-friends-list" style="max-height:330px;overflow-y:auto;"></div>
             </div>
             <div style="display:flex;flex-direction:column;background:#090d14;border:1px solid var(--border);border-radius:12px;padding:12px;height:360px;">
-              <div class="dm-peer-label" style="font-size:13px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:8px;">Select a friend to message</div>
+              <div id="dm-peer-label" style="font-size:13px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:8px;">Select a friend to message</div>
               <div id="dm-chat-log" class="chat-log"></div>
               <form id="dm-chat-form" class="chat-form">
                 <input id="dm-chat-input" type="text" placeholder="Write a message..." autocomplete="off" />
@@ -581,36 +630,40 @@
           </div>
           <div class="track"><div class="fill" id="progress-bar"></div></div>
         </div>
+        <div class="mini-player">
+          <div id="mini-track-name" style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">No music playing</div>
+          <div class="mini-controls">
+            <button type="button" class="ctrl-btn" id="mini-shuffle" title="Shuffle">SHF</button>
+            <button type="button" class="ctrl-btn" id="mini-play" title="Play/Pause">PLAY</button>
+            <button type="button" class="ctrl-btn" id="mini-skip" title="Skip">SKIP</button>
+            <button type="button" class="ctrl-btn active" id="mini-loop" title="Loop">LOOP</button>
+          </div>
+        </div>
         <button class="play-btn" id="play-btn" disabled>Launch</button>
       </footer>
     </div>
   </main>
 
-  <!-- RIGHT HOVER-EXPANDABLE SOCIAL & CHAT DRAWER -->
+  <!-- RIGHT HOVER-EXPANDABLE LEADERBOARD DRAWER -->
   <div id="right-hover-zone" class="right-hover-zone"></div>
-  <div id="drawer-tab-pill" class="drawer-tab-pill">ONLINE (<span id="drawer-pill-count">0</span>)</div>
+  <div id="drawer-tab-pill" class="drawer-tab-pill">LEADERBOARD</div>
   <aside id="social-drawer" class="social-drawer">
     <div class="drawer-header">
-      <span>Online Friends (<span id="online-count">0</span>)</span>
+      <span>Incari Leaderboard</span>
       <span style="font-size:10px;font-weight:500;">Move away to hide</span>
     </div>
-    <div id="friends-list" class="drawer-friends"></div>
-    <div class="drawer-chat">
-      <div class="dm-peer-label" style="font-size:12px;font-weight:700;padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:8px;">Select an online friend to chat</div>
-      <div id="drawer-chat-log" class="chat-log"></div>
-      <form id="drawer-chat-form" class="chat-form">
-        <input id="drawer-chat-input" type="text" placeholder="Message..." autocomplete="off" />
-        <button type="submit" class="btn-small" style="margin:0;">Send</button>
-      </form>
-    </div>
+    <div id="leaderboard-list" class="lb-scroll"></div>
   </aside>
+  <script src="https://youtube.com"></script>
   <script src="incari-social.js"></script>
   <script>
     let VERSIONS = {};
     const DB_NAME = 'IncariLauncherDB';
     const STORE_NAME = 'builds';
+    const AUDIO_STORE = 'audio_files';
     const SETTINGS_KEY = '__incari_launcher_settings__';
     const TUT_DONE_KEY = '__incari_tutorial_seen__';
+    const PLAYLISTS_KEY = '__incari_music_playlists__';
 
     const versionSelect = document.getElementById('version-select');
     const playBtn = document.getElementById('play-btn');
@@ -645,60 +698,35 @@
         const filter = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
         const now = audioCtx.currentTime;
-
         osc.type = 'sawtooth';
         filter.type = 'lowpass';
 
         if (type === 'hover') {
-          filter.frequency.setValueAtTime(1400, now);
-          osc.frequency.setValueAtTime(320, now);
-          osc.frequency.exponentialRampToValueAtTime(480, now + 0.03);
-          gain.gain.setValueAtTime(0.014, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.035);
-          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.04);
+          filter.frequency.setValueAtTime(1400, now); osc.frequency.setValueAtTime(320, now); osc.frequency.exponentialRampToValueAtTime(480, now + 0.03);
+          gain.gain.setValueAtTime(0.014, now); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.035);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.04);
         } else if (type === 'slide') {
-          filter.frequency.setValueAtTime(900, now);
-          filter.frequency.exponentialRampToValueAtTime(1800, now + 0.1);
-          osc.frequency.setValueAtTime(160, now);
-          osc.frequency.exponentialRampToValueAtTime(310, now + 0.1);
-          gain.gain.setValueAtTime(0.028, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.11);
-          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.12);
+          filter.frequency.setValueAtTime(900, now); filter.frequency.exponentialRampToValueAtTime(1800, now + 0.1);
+          osc.frequency.setValueAtTime(160, now); osc.frequency.exponentialRampToValueAtTime(310, now + 0.1);
+          gain.gain.setValueAtTime(0.028, now); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.11);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.12);
         } else if (type === 'click') {
-          filter.frequency.setValueAtTime(1600, now);
-          osc.frequency.setValueAtTime(420, now);
-          osc.frequency.exponentialRampToValueAtTime(210, now + 0.05);
-          gain.gain.setValueAtTime(0.038, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
-          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.06);
+          filter.frequency.setValueAtTime(1600, now); osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(210, now + 0.05);
+          gain.gain.setValueAtTime(0.038, now); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.06);
         } else if (type === 'send') {
-          filter.frequency.setValueAtTime(1800, now);
-          osc.frequency.setValueAtTime(330, now);
-          osc.frequency.exponentialRampToValueAtTime(550, now + 0.08);
-          gain.gain.setValueAtTime(0.042, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
-          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.1);
+          filter.frequency.setValueAtTime(1800, now); osc.frequency.setValueAtTime(330, now); osc.frequency.exponentialRampToValueAtTime(550, now + 0.08);
+          gain.gain.setValueAtTime(0.042, now); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.1);
         } else if (type === 'pop') {
-          filter.frequency.setValueAtTime(2000, now);
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.exponentialRampToValueAtTime(660, now + 0.13);
-          gain.gain.setValueAtTime(0.048, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.19);
-          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.2);
+          filter.frequency.setValueAtTime(2000, now); osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(660, now + 0.13);
+          gain.gain.setValueAtTime(0.048, now); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.19);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.2);
         } else if (type === 'launch') {
-          filter.frequency.setValueAtTime(800, now);
-          filter.frequency.exponentialRampToValueAtTime(2600, now + 0.26);
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.26);
-          gain.gain.setValueAtTime(0.055, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.32);
-          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.34);
+          filter.frequency.setValueAtTime(800, now); filter.frequency.exponentialRampToValueAtTime(2600, now + 0.26);
+          osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.26);
+          gain.gain.setValueAtTime(0.055, now); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.32);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.34);
         }
       } catch {}
     };
@@ -712,7 +740,6 @@
       document.body.appendChild(t);
       setTimeout(() => t.remove(), 3400);
     };
-
     // --- Left & Right Hover Drawers ---
     const leftSidebar = document.getElementById('left-sidebar');
     const leftPill = document.getElementById('left-tab-pill');
@@ -733,12 +760,13 @@
     pill.addEventListener('mouseenter', openDrawer);
     drawer.addEventListener('mouseenter', () => clearTimeout(closeDrawerTimer));
     drawer.addEventListener('mouseleave', scheduleCloseDrawer);
+
     // --- Startup Tutorial ---
     const TUT_STEPS = [
       { title: 'Welcome to Incari Launcher', body: 'Select any official client release at the bottom and click Launch to play immediately.' },
-      { title: 'Hover Edge Navigation', body: 'Move your cursor to the left edge anytime to open the navigation menu, or to the right edge to open online friends and live chat.' },
-      { title: 'Cached Versions & Multi-Tab Play', body: 'Builds download once to your browser cache for instant launches and open in a new tab by default.' },
-      { title: 'Customize in Settings', body: 'Open Settings from the left menu to toggle new-tab launching, adjust synth sound effects, or replay this guide.' }
+      { title: 'Custom Music & Playlists', body: 'Open Music & Playlists from the left menu to add YouTube URLs, Spotify links, or local MP3/WAV files—synced to your Incari account.' },
+      { title: 'Hover Edge Menu & Leaderboard', body: 'Hover the left edge to switch tabs or hover the right edge anytime to slide out the Incari player Leaderboard.' },
+      { title: 'Multi-Tab Play & Settings', body: 'Launching opens your game in a new tab by default so your music player keeps playing in the background.' }
     ];
     let tutIndex = 0;
     const tutOverlay = document.getElementById('tutorial-overlay');
@@ -761,40 +789,227 @@
     document.getElementById('replay-tut-btn').addEventListener('click', startTutorial);
     if (!localStorage.getItem(TUT_DONE_KEY)) startTutorial();
 
-    // --- IndexedDB Version Cache & Client Grouping ---
-    function getVersionFiles(verId, count) {
-      if (!count || count <= 0) return [`versions/${verId}/index.html`];
-      return Array.from({ length: count }, (_, i) => `versions/${verId}/part${i + 1}`);
-    }
+    // --- IndexedDB Setup (Builds + Local Audio Files) ---
     function openDB() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE_NAME)) req.result.createObjectStore(STORE_NAME); };
+        const req = indexedDB.open(DB_NAME, 2);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(STORE_NAME)) req.result.createObjectStore(STORE_NAME);
+          if (!req.result.objectStoreNames.contains(AUDIO_STORE)) req.result.createObjectStore(AUDIO_STORE);
+        };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
     }
-    async function getBuild(ver) {
+    async function dbGet(store, key) {
       const db = await openDB();
-      return new Promise((res) => { const r = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(ver); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
+      return new Promise((res) => { const r = db.transaction(store, 'readonly').objectStore(store).get(key); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
     }
-    async function saveBuild(ver, blob) {
+    async function dbPut(store, key, val) {
       const db = await openDB();
-      return new Promise((res) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).put(blob, ver); tx.oncomplete = () => res(); });
+      return new Promise((res) => { const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).put(val, key); tx.oncomplete = () => res(); });
     }
-    async function deleteBuild(ver) {
+    async function dbDel(store, key) {
       const db = await openDB();
-      return new Promise((res) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).delete(ver); tx.oncomplete = () => res(); });
+      return new Promise((res) => { const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).delete(key); tx.oncomplete = () => res(); });
+    }
+    // --- Custom Playlist & Multi-Source Music Player ---
+    let playlists = JSON.parse(localStorage.getItem(PLAYLISTS_KEY) || 'null') || { "Favorites": [] };
+    let activePlaylist = Object.keys(playlists)[0] || "Favorites";
+    let currentTrackIdx = -1;
+    let isPlaying = false;
+    let isShuffle = false;
+    let isLoop = true;
+    let htmlAudio = new Audio();
+    let ytPlayer = null;
+    let ytReady = false;
+
+    window.onYouTubeIframeAPIReady = () => { ytReady = true; };
+
+    function persistPlaylists() {
+      localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists));
+      if (window.syncPlaylistsToCloud) window.syncPlaylistsToCloud(playlists);
     }
 
+    window.mergeCloudPlaylists = (cloudData) => {
+      if (!cloudData || typeof cloudData !== 'object') return;
+      for (const [plName, tracks] of Object.entries(cloudData)) {
+        const existingLocal = (playlists[plName] || []).filter((t) => t.type === 'local');
+        playlists[plName] = [...(Array.isArray(tracks) ? tracks : []), ...existingLocal];
+      }
+      if (!playlists[activePlaylist]) activePlaylist = Object.keys(playlists)[0] || "Favorites";
+      localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists));
+      renderPlaylistUI();
+    };
+
+    function parseMediaUrl(rawUrl) {
+      const url = rawUrl.trim();
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) return { type: 'youtube', mediaId: ytMatch[1], url };
+      const spMatch = url.match(/spotify\.com\/(track|playlist|album)\/([a-zA-Z0-9]+)/);
+      if (spMatch) return { type: 'spotify', embedUrl: `https://spotify.com{spMatch[1]}/${spMatch[2]}`, url };
+      return null;
+    }
+
+    function stopAllAudio() {
+      htmlAudio.pause();
+      if (ytPlayer && ytPlayer.stopVideo) { try { ytPlayer.stopVideo(); } catch {} }
+      document.getElementById('embed-stage').innerHTML = '';
+    }
+
+    async function playTrackAt(idx) {
+      const list = playlists[activePlaylist] || [];
+      if (!list.length) return;
+      currentTrackIdx = ((idx % list.length) + list.length) % list.length;
+      const track = list[currentTrackIdx];
+      stopAllAudio();
+      isPlaying = true;
+      updatePlayerControlsUI(track.title);
+
+      const stage = document.getElementById('embed-stage');
+      if (track.type === 'local') {
+        const blob = await dbGet(AUDIO_STORE, track.fileKey);
+        if (!blob) { window.notifyUser('Local audio file not found on this device'); return; }
+        htmlAudio.src = URL.createObjectURL(blob);
+        htmlAudio.play();
+        stage.innerHTML = `<div style="text-align:center;padding:12px;"><div style="color:var(--accent);font-weight:700;margin-bottom:4px;">Local Audio File</div><div>${track.title}</div></div>`;
+      } else if (track.type === 'youtube') {
+        stage.innerHTML = `<div id="yt-player-frame"></div>`;
+        if (ytReady && window.YT) {
+          ytPlayer = new YT.Player('yt-player-frame', {
+            height: '152', width: '100%', videoId: track.mediaId,
+            playerVars: { autoplay: 1, controls: 1 },
+            events: { onStateChange: (e) => { if (e.data === 0) playNextTrack(); } }
+          });
+        } else {
+          stage.innerHTML = `<iframe width="100%" height="152" src="https://youtube.com{track.mediaId}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        }
+      } else if (track.type === 'spotify') {
+        stage.innerHTML = `<iframe style="border-radius:8px" src="${track.embedUrl}" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+      }
+      renderPlaylistUI();
+    }
+
+    function playNextTrack() {
+      const list = playlists[activePlaylist] || [];
+      if (!list.length) return;
+      if (!isLoop && !isShuffle && currentTrackIdx + 1 >= list.length) { isPlaying = false; updatePlayerControlsUI('Playlist finished'); return; }
+      const nextIdx = isShuffle ? Math.floor(Math.random() * list.length) : currentTrackIdx + 1;
+      playTrackAt(nextIdx);
+    }
+    htmlAudio.addEventListener('ended', playNextTrack);
+
+    function togglePlayPause() {
+      const list = playlists[activePlaylist] || [];
+      if (!list.length) return;
+      if (currentTrackIdx === -1) { playTrackAt(0); return; }
+      const track = list[currentTrackIdx];
+      isPlaying = !isPlaying;
+      if (track.type === 'local') { isPlaying ? htmlAudio.play() : htmlAudio.pause(); }
+      else if (track.type === 'youtube' && ytPlayer?.playVideo) { isPlaying ? ytPlayer.playVideo() : ytPlayer.pauseVideo(); }
+      updatePlayerControlsUI(track.title);
+    }
+
+    function updatePlayerControlsUI(title) {
+      document.getElementById('player-now-title').textContent = title;
+      document.getElementById('mini-track-name').textContent = title;
+      document.getElementById('btn-play-pause').textContent = isPlaying ? 'Pause' : 'Play';
+      document.getElementById('mini-play').textContent = isPlaying ? 'PAUSE' : 'PLAY';
+      document.getElementById('btn-shuffle').classList.toggle('active-toggle', isShuffle);
+      document.getElementById('mini-shuffle').classList.toggle('active', isShuffle);
+      document.getElementById('btn-loop').classList.toggle('active-toggle', isLoop);
+      document.getElementById('mini-loop').classList.toggle('active', isLoop);
+    }
+
+    function renderPlaylistUI() {
+      const sel = document.getElementById('playlist-select');
+      sel.innerHTML = Object.keys(playlists).map((name) => `<option value="${name}">${name}</option>`).join('');
+      sel.value = activePlaylist;
+
+      const listEl = document.getElementById('playlist-tracks-list');
+      const tracks = playlists[activePlaylist] || [];
+      listEl.innerHTML = tracks.length ? tracks.map((t, i) => `
+        <div class="info-card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;${i === currentTrackIdx ? 'border-color:rgba(56,217,169,0.5);' : ''}">
+          <div style="min-width:0;cursor:pointer;" onclick="window.playTrackIndex(${i})">
+            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${i === currentTrackIdx ? '▶ ' : ''}${t.title}</div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;">${t.type}</div>
+          </div>
+          <button class="btn-small" style="margin:0;color:#f85149;" onclick="window.removeTrackIndex(${i})">Remove</button>
+        </div>`).join('') : `<div class="info-card" style="color:var(--muted);font-size:13px;">This playlist is empty. Paste a YouTube/Spotify URL or upload an MP3/WAV file above.</div>`;
+    }
+    window.playTrackIndex = (i) => { window.playLauncherSfx('click'); playTrackAt(i); };
+    window.removeTrackIndex = async (i) => {
+      window.playLauncherSfx('click');
+      const removed = playlists[activePlaylist].splice(i, 1)[0];
+      if (removed?.type === 'local' && removed.fileKey) await dbDel(AUDIO_STORE, removed.fileKey);
+      persistPlaylists();
+      renderPlaylistUI();
+    };
+
+    document.getElementById('playlist-select').addEventListener('change', (e) => { activePlaylist = e.target.value; currentTrackIdx = -1; renderPlaylistUI(); });
+    document.getElementById('new-playlist-btn').addEventListener('click', () => {
+      window.playLauncherSfx('click');
+      const name = `Playlist ${Object.keys(playlists).length + 1}`;
+      playlists[name] = [];
+      activePlaylist = name;
+      persistPlaylists();
+      renderPlaylistUI();
+      window.notifyUser(`Created "${name}"`);
+    });
+    document.getElementById('del-playlist-btn').addEventListener('click', () => {
+      if (Object.keys(playlists).length <= 1) return;
+      window.playLauncherSfx('click');
+      delete playlists[activePlaylist];
+      activePlaylist = Object.keys(playlists)[0];
+      persistPlaylists();
+      renderPlaylistUI();
+    });
+
+    document.getElementById('add-url-track-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.playLauncherSfx('click');
+      const titleIn = document.getElementById('track-title-input');
+      const urlIn = document.getElementById('track-url-input');
+      const parsed = parseMediaUrl(urlIn.value);
+      if (!parsed) { window.notifyUser('Please enter a valid YouTube or Spotify URL'); return; }
+      const title = titleIn.value.trim() || (parsed.type === 'youtube' ? `YouTube (${parsed.mediaId})` : 'Spotify Track/Playlist');
+      playlists[activePlaylist].push({ title, ...parsed });
+      titleIn.value = ''; urlIn.value = '';
+      persistPlaylists();
+      renderPlaylistUI();
+      window.notifyUser(`Added "${title}"`);
+    });
+
+    document.getElementById('upload-audio-btn').addEventListener('click', () => document.getElementById('audio-file-input').click());
+    document.getElementById('audio-file-input').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        const key = 'audio_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        await dbPut(AUDIO_STORE, key, file);
+        playlists[activePlaylist].push({ title: file.name.replace(/\.[^/.]+$/, ''), type: 'local', fileKey: key });
+      }
+      persistPlaylists();
+      renderPlaylistUI();
+      if (files.length) window.notifyUser(`Uploaded ${files.length} audio file(s)`);
+      e.target.value = '';
+    });
+
+    ['btn-play-pause', 'mini-play'].forEach((id) => document.getElementById(id).addEventListener('click', () => { window.playLauncherSfx('click'); togglePlayPause(); }));
+    ['btn-next', 'mini-skip'].forEach((id) => document.getElementById(id).addEventListener('click', () => { window.playLauncherSfx('click'); playNextTrack(); }));
+    document.getElementById('btn-prev').addEventListener('click', () => { window.playLauncherSfx('click'); playTrackAt(currentTrackIdx - 1); });
+    ['btn-shuffle', 'mini-shuffle'].forEach((id) => document.getElementById(id).addEventListener('click', () => { window.playLauncherSfx('click'); isShuffle = !isShuffle; updatePlayerControlsUI(document.getElementById('player-now-title').textContent); }));
+    ['btn-loop', 'mini-loop'].forEach((id) => document.getElementById(id).addEventListener('click', () => { window.playLauncherSfx('click'); isLoop = !isLoop; updatePlayerControlsUI(document.getElementById('player-now-title').textContent); }));
+    renderPlaylistUI();
+
+    // --- Versions & Launch Engine ---
+    function getVersionFiles(verId, count) {
+      if (!count || count <= 0) return [`versions/${verId}/index.html`];
+      return Array.from({ length: count }, (_, i) => `versions/${verId}/part${i + 1}`);
+    }
     function groupByClient(list) {
-      const groups = {};
-      list.forEach((v) => {
-        const clientName = v.client || 'Other Clients';
-        if (!groups[clientName]) groups[clientName] = [];
-        groups[clientName].push(v);
-      });
-      return groups;
+      const g = {};
+      list.forEach((v) => { const c = v.client || 'Other Clients'; if (!g[c]) g[c] = []; g[c].push(v); });
+      return g;
     }
 
     async function initVersions() {
@@ -803,68 +1018,44 @@
         if (!res.ok) throw new Error('Missing versions.json');
         const list = await res.json();
         versionSelect.innerHTML = '';
-
-        const grouped = groupByClient(list);
-        Object.entries(grouped).forEach(([clientName, items]) => {
-          const groupEl = document.createElement('optgroup');
-          groupEl.label = clientName;
+        Object.entries(groupByClient(list)).forEach(([clientName, items]) => {
+          const grp = document.createElement('optgroup'); grp.label = clientName;
           items.forEach((v) => {
             VERSIONS[v.id] = v;
-            const opt = document.createElement('option');
-            opt.value = v.id;
-            opt.textContent = v.name || `${clientName} ${v.id}`;
-            groupEl.appendChild(opt);
+            const opt = document.createElement('option'); opt.value = v.id; opt.textContent = v.name || `${clientName} ${v.id}`;
+            grp.appendChild(opt);
           });
-          versionSelect.appendChild(groupEl);
+          versionSelect.appendChild(grp);
         });
-
         playBtn.disabled = false;
         await refreshUI();
       } catch (err) { statusText.textContent = `Manifest error: ${err.message}`; }
     }
     async function refreshUI() {
-      const ver = versionSelect.value;
-      const vInfo = VERSIONS[ver];
-      if (!vInfo) return;
+      const ver = versionSelect.value; const vInfo = VERSIONS[ver]; if (!vInfo) return;
       document.getElementById('version-title').textContent = vInfo.name || `IncariClient ${ver}`;
       document.getElementById('version-notes').textContent = vInfo.notes || `Official release ${ver}`;
       document.getElementById('hero-ver-pill').textContent = `${vInfo.client || 'Client'} • ${ver}`;
-
-      const cached = await getBuild(ver);
+      const cached = await dbGet(STORE_NAME, ver);
       playBtn.textContent = 'Launch';
       statusText.textContent = cached ? `Ready (${vInfo.name || ver})` : `Will download ${ver} on launch`;
       bytesText.textContent = '';
       progressBar.style.width = cached ? '100%' : '0%';
 
-      const cacheList = document.getElementById('cache-list');
-      cacheList.innerHTML = '';
-      const grouped = groupByClient(Object.values(VERSIONS));
-
-      for (const [clientName, items] of Object.entries(grouped)) {
-        const heading = document.createElement('h3');
-        heading.style.cssText = 'font-size:12px;text-transform:uppercase;color:var(--accent);letter-spacing:0.6px;margin:16px 0 8px;';
-        heading.textContent = clientName;
-        cacheList.appendChild(heading);
-
+      const cacheList = document.getElementById('cache-list'); cacheList.innerHTML = '';
+      for (const [clientName, items] of Object.entries(groupByClient(Object.values(VERSIONS)))) {
+        const h = document.createElement('h3'); h.style.cssText = 'font-size:12px;text-transform:uppercase;color:var(--accent);letter-spacing:0.6px;margin:16px 0 8px;'; h.textContent = clientName;
+        cacheList.appendChild(h);
         for (const info of items) {
-          const item = await getBuild(info.id);
-          const row = document.createElement('div');
-          row.className = 'info-card';
-          row.style.marginBottom = '8px';
-          row.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div>
-                <strong>${info.name || info.id}</strong>
-                <div style="font-size:12px;color:var(--muted);">${item ? `${(item.size / 1048576).toFixed(1)} MB cached in browser` : 'Not downloaded yet'}</div>
-              </div>
-              ${item ? `<button class="btn-small" style="margin:0;color:#f85149;" onclick="removeCached('${info.id}')">Clear Cache</button>` : ''}
-            </div>`;
+          const item = await dbGet(STORE_NAME, info.id);
+          const row = document.createElement('div'); row.className = 'info-card'; row.style.marginBottom = '8px';
+          row.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><strong>${info.name || info.id}</strong><div style="font-size:12px;color:var(--muted);">${item ? `${(item.size / 1048576).toFixed(1)} MB cached in browser` : 'Not downloaded yet'}</div></div>${item ? `<button class="btn-small" style="margin:0;color:#f85149;" onclick="removeCached('${info.id}')">Clear Cache</button>` : ''}</div>`;
           cacheList.appendChild(row);
         }
       }
     }
 
-    window.removeCached = async (ver) => { window.playLauncherSfx('click'); await deleteBuild(ver); window.notifyUser(`Cleared cache for ${ver}`); await refreshUI(); };
+    window.removeCached = async (ver) => { window.playLauncherSfx('click'); await dbDel(STORE_NAME, ver); window.notifyUser(`Cleared cache for ${ver}`); await refreshUI(); };
     versionSelect.addEventListener('change', () => { window.playLauncherSfx('click'); refreshUI(); });
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -873,20 +1064,17 @@
         window.playLauncherSfx('click');
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        ['play', 'social', 'cache', 'settings'].forEach((t) => { document.getElementById(`tab-${t}`).classList.toggle('hidden', btn.dataset.tab !== t); });
+        ['play', 'music', 'social', 'cache', 'settings'].forEach((t) => { document.getElementById(`tab-${t}`).classList.toggle('hidden', btn.dataset.tab !== t); });
       });
     });
 
     playBtn.addEventListener('click', async () => {
-      playBtn.disabled = true;
-      window.playLauncherSfx('launch');
-      const ver = versionSelect.value;
-      const info = VERSIONS[ver];
+      playBtn.disabled = true; window.playLauncherSfx('launch');
+      const ver = versionSelect.value; const info = VERSIONS[ver];
       try {
-        let htmlBlob = await getBuild(ver);
+        let htmlBlob = await dbGet(STORE_NAME, ver);
         if (!htmlBlob) {
-          statusText.textContent = `Downloading ${ver}...`;
-          window.notifyUser(`Downloading ${ver}...`);
+          statusText.textContent = `Downloading ${ver}...`; window.notifyUser(`Downloading ${ver}...`);
           const files = getVersionFiles(ver, info.parts);
           const responses = await Promise.all(files.map(async (f) => { const r = await fetch(encodeURI(f)); if (!r.ok) throw new Error(`HTTP ${r.status} on ${f}`); return r; }));
           let totalBytes = 0, hasLengths = true;
@@ -906,21 +1094,15 @@
             return new Blob(chunks);
           }));
           htmlBlob = new Blob(partBlobs, { type: 'text/html;charset=utf-8' });
-          await saveBuild(ver, htmlBlob); await refreshUI();
+          await dbPut(STORE_NAME, ver, htmlBlob); await refreshUI();
         }
         const fullHtml = await htmlBlob.text();
         if (settings.newTab) {
-          const url = URL.createObjectURL(new Blob([fullHtml], { type: 'text/html;charset=utf-8' }));
-          window.open(url, '_blank');
-          statusText.textContent = `Launched ${info.name || ver} in new tab`;
-          window.notifyUser(`Launched ${info.name || ver} in a new tab`);
-        } else {
-          document.open(); document.write(fullHtml); document.close();
-        }
-      } catch (err) {
-        statusText.textContent = `Error: ${err.message}`;
-        progressBar.style.background = '#f85149';
-      } finally { playBtn.disabled = false; }
+          window.open(URL.createObjectURL(new Blob([fullHtml], { type: 'text/html;charset=utf-8' })), '_blank');
+          statusText.textContent = `Launched ${info.name || ver} in new tab`; window.notifyUser(`Launched ${info.name || ver} in a new tab`);
+        } else { document.open(); document.write(fullHtml); document.close(); }
+      } catch (err) { statusText.textContent = `Error: ${err.message}`; progressBar.style.background = '#f85149'; }
+      finally { playBtn.disabled = false; }
     });
 
     initVersions();
