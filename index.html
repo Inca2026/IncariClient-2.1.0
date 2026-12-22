@@ -6,15 +6,15 @@
   <title>Incari Launcher</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --sidebar: #111620;
-      --panel: #161c28;
-      --border: #263042;
-      --text: #e6edf3;
+      --bg: #080b10;
+      --sidebar: #0e131b;
+      --panel: rgba(20, 27, 38, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f0f6fc;
       --muted: #8b949e;
-      --green: #238636;
-      --green-hover: #2ea043;
-      --accent: #3b82f6;
+      --accent: #38d9a9;
+      --accent-hover: #2ec497;
+      --accent-dim: rgba(56, 217, 169, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -23,9 +23,53 @@
       color: var(--text);
       height: 100vh;
       display: grid;
-      grid-template-columns: 240px 1fr 280px;
+      grid-template-columns: 240px 1fr 270px;
       overflow: hidden;
     }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(56, 217, 169, 0.35); }
+      50% { box-shadow: 0 0 28px rgba(56, 217, 169, 0.65); }
+    }
+    .anim-fade { animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    /* Sign-In Overlay Modal */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 14, 0.86);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+    }
+    .auth-modal {
+      width: 100%;
+      max-width: 400px;
+      background: #111722;
+      border: 1px solid rgba(56, 217, 169, 0.3);
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      animation: fadeSlideUp 0.3s ease-out;
+    }
+    .rec-banner {
+      background: var(--accent-dim);
+      border: 1px solid rgba(56, 217, 169, 0.35);
+      color: #a7f3d0;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin: 14px 0 18px;
+      line-height: 1.45;
+    }
+
     .sidebar {
       background: var(--sidebar);
       border-right: 1px solid var(--border);
@@ -38,40 +82,40 @@
     .brand {
       font-size: 18px;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
     .brand-badge {
       background: var(--accent);
-      color: #fff;
+      color: #061318;
       font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 4px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
       text-transform: uppercase;
     }
     .profile-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 14px;
     }
-    .profile-card label {
-      font-size: 11px;
-      color: var(--muted);
-      display: block;
-      margin-bottom: 6px;
-    }
-    .profile-row { display: flex; gap: 6px; }
     input, select {
       width: 100%;
-      background: #0d1117;
+      background: #090d14;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 7px 10px;
-      border-radius: 6px;
+      padding: 9px 12px;
+      border-radius: 8px;
       font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-dim);
     }
     .nav-tabs { display: flex; flex-direction: column; gap: 6px; }
     .nav-btn {
@@ -79,32 +123,36 @@
       border: none;
       color: var(--muted);
       text-align: left;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 11px 14px;
+      border-radius: 10px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.18s ease;
     }
-    .nav-btn.active, .nav-btn:hover {
-      background: var(--panel);
-      color: var(--text);
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); transform: translateX(3px); }
+    .nav-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-left: 3px solid var(--accent);
     }
     .main {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background: radial-gradient(circle at top right, #17233b 0%, var(--bg) 60%);
+      background: radial-gradient(circle at top right, #11242b 0%, var(--bg) 65%);
       overflow-y: auto;
     }
-    .content-area { padding: 32px; }
+    .content-area { padding: 30px; }
     .hero {
-      background: rgba(22, 28, 40, 0.85);
+      background: var(--panel);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px;
-      margin-bottom: 24px;
+      border-radius: 16px;
+      padding: 26px;
+      margin-bottom: 20px;
     }
-    .hero h1 { font-size: 26px; margin-bottom: 8px; }
+    .hero h1 { font-size: 24px; margin-bottom: 8px; }
     .hero p { color: var(--muted); font-size: 14px; line-height: 1.5; }
     .card-grid {
       display: grid;
@@ -114,47 +162,73 @@
     .info-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 16px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
+    .info-card:hover { border-color: rgba(56, 217, 169, 0.35); transform: translateY(-2px); }
     .info-card h3 { font-size: 14px; margin-bottom: 6px; }
-    .info-card p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .info-card p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #061318;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.97); }
+
     .btn-small {
-      background: #21262d;
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 10px;
-      border-radius: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
       font-size: 12px;
       cursor: pointer;
       margin-top: 10px;
       margin-right: 6px;
+      transition: all 0.15s ease;
     }
-    .btn-small:hover { border-color: var(--muted); }
+    .btn-small:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-small:active { transform: scale(0.96); }
+    /* Harmonized Floating Glass Launch Bar */
     .launch-bar {
-      background: var(--sidebar);
-      border-top: 1px solid var(--border);
-      padding: 16px 28px;
+      margin: 0 24px 20px;
+      background: rgba(16, 22, 32, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 217, 169, 0.22);
+      border-radius: 16px;
+      padding: 14px 22px;
       display: grid;
-      grid-template-columns: 240px 1fr 220px;
+      grid-template-columns: 230px 1fr 210px;
       align-items: center;
       gap: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
     }
     .play-btn {
-      background: var(--green);
-      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #20a4f3);
+      color: #051217;
       border: none;
-      border-radius: 8px;
-      padding: 14px 24px;
-      font-size: 16px;
+      border-radius: 11px;
+      padding: 13px 22px;
+      font-size: 15px;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       cursor: pointer;
-      box-shadow: 0 4px 16px rgba(35, 134, 54, 0.4);
-      transition: background 0.15s;
+      animation: pulseGlow 3s infinite;
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
-    .play-btn:hover:not(:disabled) { background: var(--green-hover); }
-    .play-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .play-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+    .play-btn:active:not(:disabled) { transform: scale(0.97); }
+    .play-btn:disabled { opacity: 0.55; cursor: not-allowed; animation: none; }
+
     .progress-wrap { width: 100%; }
     .progress-labels {
       display: flex;
@@ -165,17 +239,18 @@
     }
     .track {
       width: 100%;
-      height: 8px;
-      background: #0d1117;
+      height: 7px;
+      background: #080b10;
       border-radius: 999px;
       overflow: hidden;
     }
     .fill {
       height: 100%;
       width: 0%;
-      background: var(--green-hover);
-      transition: width 0.1s linear;
+      background: linear-gradient(90deg, var(--accent), #20a4f3);
+      transition: width 0.15s ease-out;
     }
+
     .social {
       background: var(--sidebar);
       border-left: 1px solid var(--border);
@@ -183,30 +258,31 @@
       flex-direction: column;
       height: 100vh;
     }
-    .social-section {
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-    }
+    .social-section { padding: 18px 16px; }
     .social-section h2 {
-      font-size: 12px;
+      font-size: 11px;
       text-transform: uppercase;
       color: var(--muted);
-      letter-spacing: 0.6px;
-      margin-bottom: 10px;
+      letter-spacing: 0.7px;
+      margin-bottom: 12px;
     }
     .friend-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 13px;
-      padding: 6px 0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s;
     }
+    .friend-item:hover { background: rgba(255, 255, 255, 0.05); }
     .dot {
       display: inline-block;
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #3fb950;
+      background: var(--accent);
       margin-right: 8px;
     }
     .chat-log {
@@ -219,21 +295,58 @@
       margin-bottom: 10px;
     }
     .chat-msg {
-      background: var(--panel);
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
       line-height: 1.4;
     }
     .chat-form { display: flex; gap: 6px; }
-    .hidden { display: none; }
+    .toast {
+      position: fixed;
+      bottom: 92px;
+      right: 286px;
+      background: #141c28;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      z-index: 1200;
+      animation: fadeSlideUp 0.25s ease-out;
+    }
+    .hidden { display: none !important; }
     @media (max-width: 900px) {
       body { grid-template-columns: 1fr; height: auto; overflow: auto; }
-      .social { height: 300px; }
-      .launch-bar { grid-template-columns: 1fr; }
+      .social { height: 280px; }
+      .launch-bar { grid-template-columns: 1fr; margin: 12px; }
     }
   </style>
 </head>
 <body>
+  <!-- SIGN-IN SCREEN MODAL -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-modal">
+      <div class="brand" style="font-size:22px;">
+        <span>INCARI</span>
+        <span class="brand-badge">Account</span>
+      </div>
+      <div class="rec-banner">
+        <strong>Incari Account Recommended:</strong> Signing in automatically links your save profile, syncs online friends, shows active server IPs, and enables live chat.
+      </div>
+      <form id="incari-login-form" style="display:flex;flex-direction:column;gap:10px;">
+        <input id="login-user" type="text" placeholder="Incari Username" required />
+        <input id="login-pass" type="password" placeholder="Password" required />
+        <button type="submit" class="btn-primary" style="width:100%;padding:11px;">Sign In to Incari</button>
+        <div id="login-err" style="font-size:12px;color:#f85149;text-align:center;"></div>
+      </form>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <span id="login-conn-status" style="font-size:11px;color:var(--muted);">Connecting to Incari...</span>
+        <button type="button" id="skip-signin-btn" class="btn-small" style="margin:0;">Skip for Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEFT SIDEBAR -->
   <aside class="sidebar">
     <div class="brand">
       <span>INCARI</span>
@@ -241,58 +354,42 @@
     </div>
 
     <div class="profile-card">
-      <label>INCARI ACCOUNT</label>
-      <div id="auth-logged-out">
-        <form id="incari-login-form" style="display:flex;flex-direction:column;gap:6px;">
-          <input id="login-user" type="text" placeholder="Incari Username" required />
-          <input id="login-pass" type="password" placeholder="Password" required />
-          <button type="submit" class="btn-small" style="margin:0;background:var(--accent);color:#fff;border:none;">Sign In</button>
-          <div id="login-err" style="font-size:11px;color:#f85149;"></div>
-        </form>
-      </div>
-      <div id="auth-logged-in" class="hidden">
-        <div style="font-size:13px;font-weight:700;"><span class="dot"></span><span id="signed-in-user">Player</span></div>
-        <div id="incari-net-status" style="font-size:11px;color:var(--muted);margin-top:2px;">Connected</div>
-        <button id="incari-logout-btn" class="btn-small" style="margin-top:8px;">Sign Out</button>
-      </div>
-    </div>
-
-    <div class="profile-card">
-      <label for="username-input">LOCAL SAVE PROFILE</label>
-      <div class="profile-row">
-        <input id="username-input" type="text" placeholder="Save slot name..." />
-      </div>
-      <div style="margin-top:8px; font-size:11px; color:var(--muted);" id="save-status">Save slot ready</div>
+      <div style="font-size:14px;font-weight:700;"><span class="dot"></span><span id="signed-in-user">Guest</span></div>
+      <div id="account-role-label" style="font-size:11px;color:var(--muted);margin-top:3px;">Local Guest (Sign in recommended)</div>
+      <div id="incari-net-status" style="font-size:11px;color:var(--accent);margin-top:2px;">Connecting...</div>
+      <button id="incari-logout-btn" class="btn-small" style="margin-top:10px;width:100%;">Sign In</button>
     </div>
 
     <nav class="nav-tabs">
       <button class="nav-btn active" data-tab="play">Play & Releases</button>
       <button class="nav-btn" data-tab="social">Friends & Servers</button>
       <button class="nav-btn" data-tab="saves">Profile Saves</button>
-      <button class="nav-btn" data-tab="cache">Cached Builds</button>
+      <button class="nav-btn" data-tab="cache">Saved Instances</button>
     </nav>
   </aside>
 
+  <!-- CENTER MAIN AREA -->
   <main class="main">
     <div class="content-area">
-      <section id="tab-play">
+      <section id="tab-play" class="anim-fade">
         <div class="hero">
           <h1 id="version-title">IncariClient 2.1.0</h1>
-          <p id="version-notes">Latest release build with offline support, IndexedDB caching, and profile save isolation.</p>
+          <p id="version-notes">Latest release build with multi-tab launch, IndexedDB instance caching, and automatic profile saves.</p>
         </div>
         <div class="card-grid">
           <div class="info-card">
-            <h3>Incari Network</h3>
-            <p>Sign in on the left to view online friends, copy the server IP they are playing on, and send direct messages.</p>
+            <h3>Multi-Tab Play</h3>
+            <p>Clicking Play launches your game in a dedicated browser tab so you can keep messaging friends and copying server IPs here.</p>
           </div>
           <div class="info-card">
-            <h3>Instant Local Boot</h3>
-            <p>Once downloaded, builds are stored in your browser's IndexedDB cache for instant launches.</p>
+            <h3>Automatic Account Saves</h3>
+            <p>Your save data is automatically tied to your active Incari account username with instant JSON backup support.</p>
           </div>
         </div>
       </section>
-      <section id="tab-social" class="hidden">
-        <div class="hero" style="padding:20px;">
+
+      <section id="tab-social" class="hidden anim-fade">
+        <div class="hero" style="padding:22px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
             <h1>Friends & Active Servers</h1>
             <form id="dash-add-friend-form" style="display:flex;gap:6px;">
@@ -303,9 +400,9 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div>
               <h3 style="font-size:12px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Friends List</h3>
-              <div id="dash-friends-list" style="max-height:300px;overflow-y:auto;"></div>
+              <div id="dash-friends-list" style="max-height:310px;overflow-y:auto;"></div>
             </div>
-            <div style="display:flex;flex-direction:column;background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:12px;height:330px;">
+            <div style="display:flex;flex-direction:column;background:#090d14;border:1px solid var(--border);border-radius:12px;padding:12px;height:340px;">
               <div id="dm-peer-title" style="font-size:13px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:8px;">Select a friend to message</div>
               <div id="dm-chat-log" class="chat-log"></div>
               <form id="dm-chat-form" class="chat-form">
@@ -316,11 +413,10 @@
           </div>
         </div>
       </section>
-
-      <section id="tab-saves" class="hidden">
+      <section id="tab-saves" class="hidden anim-fade">
         <div class="hero">
-          <h1>Save Manager (<span id="save-user-label">Player</span>)</h1>
-          <p>Export your current profile's save data to a JSON file or restore a backup.</p>
+          <h1>Profile Saves (<span id="save-user-label">Guest</span>)</h1>
+          <p>Your save data is automatically isolated under your current Incari account username.</p>
           <div style="margin-top:14px;">
             <button class="btn-small" id="export-save-btn">Export Save (.json)</button>
             <button class="btn-small" id="import-save-btn">Import Save (.json)</button>
@@ -329,10 +425,10 @@
         </div>
       </section>
 
-      <section id="tab-cache" class="hidden">
+      <section id="tab-cache" class="hidden anim-fade">
         <div class="hero">
-          <h1>Downloaded Versions</h1>
-          <p>Manage locally cached client bundles to free up disk space or force a clean re-download.</p>
+          <h1>Saved Instances</h1>
+          <p>Edit custom display names/notes for your installed versions or delete cached builds to free disk space.</p>
           <div id="cache-list" style="margin-top:16px;"></div>
         </div>
       </section>
@@ -340,12 +436,12 @@
 
     <footer class="launch-bar">
       <div>
-        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">VERSION</label>
+        <label style="font-size:10px; color:var(--muted); display:block; margin-bottom:4px; letter-spacing:0.6px;">SELECTED INSTANCE</label>
         <select id="version-select"></select>
       </div>
       <div class="progress-wrap">
         <div class="progress-labels">
-          <span id="status-text">Loading version manifest...</span>
+          <span id="status-text">Loading instances...</span>
           <span id="bytes-text"></span>
         </div>
         <div class="track">
@@ -368,12 +464,28 @@
     let VERSIONS = {};
     const DB_NAME = 'IncariLauncherDB';
     const STORE_NAME = 'builds';
+    const META_KEY = '__incari_instance_meta__';
     const versionSelect = document.getElementById('version-select');
     const playBtn = document.getElementById('play-btn');
     const statusText = document.getElementById('status-text');
     const bytesText = document.getElementById('bytes-text');
     const progressBar = document.getElementById('progress-bar');
-    const usernameInput = document.getElementById('username-input');
+
+    window.showToast = (text) => {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = text;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3500);
+    };
+
+    function getInstanceMeta() {
+      return JSON.parse(localStorage.getItem(META_KEY) || '{}');
+    }
+
+    function saveInstanceMeta(meta) {
+      localStorage.setItem(META_KEY, JSON.stringify(meta));
+    }
 
     function getVersionFiles(verId, partCount) {
       if (!partCount || partCount <= 0) return [`versions/${verId}/index.html`];
@@ -392,6 +504,7 @@
         req.onerror = () => reject(req.error);
       });
     }
+
     async function getBuild(ver) {
       const db = await openDB();
       return new Promise((resolve) => {
@@ -419,19 +532,14 @@
         tx.oncomplete = () => resolve();
       });
     }
-
-    function getActiveUser() {
-      return usernameInput.value.trim() || 'Inca2026';
-    }
+    let currentProfile = 'Guest';
 
     function snapshotCurrentLocalStorage(previousUser) {
       if (!previousUser) return;
       const data = {};
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!k.startsWith('__incari_launcher_') && k !== 'incari_chat_session_v1') {
-          data[k] = localStorage.getItem(k);
-        }
+        if (!k.startsWith('__incari_') && k !== 'incari_chat_session_v1') data[k] = localStorage.getItem(k);
       }
       localStorage.setItem(`__incari_launcher_save_${previousUser}`, JSON.stringify(data));
     }
@@ -440,7 +548,7 @@
       const toRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!k.startsWith('__incari_launcher_') && k !== 'incari_chat_session_v1') toRemove.push(k);
+        if (!k.startsWith('__incari_') && k !== 'incari_chat_session_v1') toRemove.push(k);
       }
       toRemove.forEach((k) => localStorage.removeItem(k));
       const raw = localStorage.getItem(`__incari_launcher_save_${user}`);
@@ -451,17 +559,13 @@
       document.getElementById('save-user-label').textContent = user;
     }
 
-    let currentProfile = localStorage.getItem('__incari_launcher_active_user') || 'Inca2026';
-    usernameInput.value = currentProfile;
-    loadProfileIntoLocalStorage(currentProfile);
-
-    usernameInput.addEventListener('change', () => {
+    window.setLauncherProfile = (newUser) => {
       snapshotCurrentLocalStorage(currentProfile);
-      currentProfile = getActiveUser();
-      localStorage.setItem('__incari_launcher_active_user', currentProfile);
+      currentProfile = newUser || 'Guest';
       loadProfileIntoLocalStorage(currentProfile);
-      document.getElementById('save-status').textContent = `Switched to ${currentProfile}`;
-    });
+    };
+
+    loadProfileIntoLocalStorage('Guest');
 
     document.getElementById('export-save-btn').addEventListener('click', () => {
       snapshotCurrentLocalStorage(currentProfile);
@@ -484,18 +588,22 @@
       JSON.parse(text);
       localStorage.setItem(`__incari_launcher_save_${currentProfile}`, text);
       loadProfileIntoLocalStorage(currentProfile);
-      alert(`Imported save for ${currentProfile}!`);
+      window.showToast(`Imported save for ${currentProfile}`);
     });
+
     async function initVersions() {
       try {
         const res = await fetch(`versions.json?t=${Date.now()}`);
         if (!res.ok) throw new Error('Missing versions.json');
         const list = await res.json();
+        const meta = getInstanceMeta();
+        versionSelect.innerHTML = '';
         list.forEach((v) => {
-          VERSIONS[v.id] = v;
+          const custom = meta[v.id] || {};
+          VERSIONS[v.id] = { ...v, displayName: custom.name || v.name || `IncariClient ${v.id}`, displayNotes: custom.notes || v.notes };
           const opt = document.createElement('option');
           opt.value = v.id;
-          opt.textContent = v.name || `IncariClient ${v.id}`;
+          opt.textContent = VERSIONS[v.id].displayName;
           versionSelect.appendChild(opt);
         });
         playBtn.disabled = false;
@@ -509,27 +617,54 @@
       const ver = versionSelect.value;
       const info = VERSIONS[ver];
       if (!info) return;
-      document.getElementById('version-title').textContent = info.name || `IncariClient ${ver}`;
-      document.getElementById('version-notes').textContent = info.notes || `Loaded from /versions/${ver}/`;
+      document.getElementById('version-title').textContent = info.displayName;
+      document.getElementById('version-notes').textContent = info.displayNotes || `Loaded from /versions/${ver}/`;
       const cached = await getBuild(ver);
-      playBtn.textContent = cached ? 'PLAY' : 'INSTALL & PLAY';
-      statusText.textContent = cached ? 'Installed in local cache' : 'Ready to download';
+      playBtn.textContent = cached ? 'PLAY IN NEW TAB' : 'INSTALL & PLAY';
+      statusText.textContent = cached ? 'Saved in local instances' : 'Ready to download';
       bytesText.textContent = '';
       progressBar.style.width = cached ? '100%' : '0%';
+
       const cacheList = document.getElementById('cache-list');
       cacheList.innerHTML = '';
       for (const [id, vInfo] of Object.entries(VERSIONS)) {
         const item = await getBuild(id);
         const row = document.createElement('div');
-        row.className = 'info-card';
+        row.className = 'info-card anim-fade';
         row.style.marginBottom = '10px';
-        row.innerHTML = `<strong>${vInfo.name || id}</strong> — ${item ? `${(item.size / 1048576).toFixed(1)} MB cached` : 'Not downloaded'} ${item ? `<button class="btn-small" onclick="removeCached('${id}')">Delete Cache</button>` : ''}`;
+        row.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong>${vInfo.displayName}</strong> <span style="color:var(--muted);font-size:12px;">(${id})</span>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px;">${item ? `${(item.size / 1048576).toFixed(1)} MB saved locally` : 'Not downloaded yet'}</div>
+            </div>
+            <div>
+              <button class="btn-small" style="margin:0;" onclick="editInstance('${id}')">Edit</button>
+              ${item ? `<button class="btn-small" style="margin:0;color:#f85149;" onclick="removeCached('${id}')">Delete</button>` : ''}
+            </div>
+          </div>
+        `;
         cacheList.appendChild(row);
       }
     }
 
+    window.editInstance = async (ver) => {
+      const info = VERSIONS[ver];
+      const newName = prompt('Instance Display Name:', info.displayName);
+      if (newName === null) return;
+      const newNotes = prompt('Instance Description / Notes:', info.displayNotes || '');
+      const meta = getInstanceMeta();
+      meta[ver] = { name: newName.trim() || info.name, notes: newNotes !== null ? newNotes.trim() : info.notes };
+      saveInstanceMeta(meta);
+      window.showToast(`Updated instance ${ver}`);
+      await initVersions();
+      versionSelect.value = ver;
+      await refreshVersionState();
+    };
+
     window.removeCached = async (ver) => {
       await deleteBuild(ver);
+      window.showToast(`Deleted cached files for ${ver}`);
       await refreshVersionState();
     };
 
@@ -552,56 +687,54 @@
       try {
         let htmlBlob = await getBuild(ver);
         if (!htmlBlob) {
-          statusText.textContent = 'Connecting to Cloudflare Edge...';
+          statusText.textContent = 'Downloading from Cloudflare Edge...';
           const files = getVersionFiles(ver, info.parts);
-          const responses = await Promise.all(
-            files.map(async (file) => {
-              const res = await fetch(encodeURI(file));
-              if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${file}`);
-              return res;
-            })
-          );
-          let totalBytes = 0;
-          let hasAllLengths = true;
-          for (const res of responses) {
-            const len = Number(res.headers.get('Content-Length'));
-            if (len > 0) totalBytes += len;
-            else hasAllLengths = false;
+          const responses = await Promise.all(files.map(async (f) => {
+            const res = await fetch(encodeURI(f));
+            if (!res.ok) throw new Error(`HTTP ${res.status} on ${f}`);
+            return res;
+          }));
+          let totalBytes = 0, hasLengths = true;
+          for (const r of responses) {
+            const len = Number(r.headers.get('Content-Length'));
+            if (len > 0) totalBytes += len; else hasLengths = false;
           }
-          if (!hasAllLengths) totalBytes = (info.parts || 1) * 20400000;
+          if (!hasLengths) totalBytes = (info.parts || 1) * 20400000;
           let loadedBytes = 0;
-          const partBlobs = await Promise.all(
-            responses.map(async (res) => {
-              const reader = res.body.getReader();
-              const chunks = [];
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                chunks.push(value);
-                loadedBytes += value.byteLength;
-                const pct = Math.min(100, Math.round((loadedBytes / totalBytes) * 100));
-                progressBar.style.width = `${pct}%`;
-                statusText.textContent = `Downloading ${ver} (${pct}%)...`;
-                bytesText.textContent = `${(loadedBytes / 1048576).toFixed(1)} / ${(totalBytes / 1048576).toFixed(1)} MB`;
-              }
-              return new Blob(chunks);
-            })
-          );
-          statusText.textContent = 'Caching build locally...';
+          const partBlobs = await Promise.all(responses.map(async (res) => {
+            const reader = res.body.getReader();
+            const chunks = [];
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              chunks.push(value);
+              loadedBytes += value.byteLength;
+              const pct = Math.min(100, Math.round((loadedBytes / totalBytes) * 100));
+              progressBar.style.width = `${pct}%`;
+              statusText.textContent = `Downloading ${ver} (${pct}%)...`;
+              bytesText.textContent = `${(loadedBytes / 1048576).toFixed(1)} / ${(totalBytes / 1048576).toFixed(1)} MB`;
+            }
+            return new Blob(chunks);
+          }));
+          statusText.textContent = 'Saving instance locally...';
           htmlBlob = new Blob(partBlobs, { type: 'text/html;charset=utf-8' });
           await saveBuild(ver, htmlBlob);
+          await refreshVersionState();
         }
-        statusText.textContent = `Launching ${info.name || ver} as ${getActiveUser()}...`;
+
+        statusText.textContent = `Opening ${info.displayName} in new tab...`;
         const fullHtml = await htmlBlob.text();
-        const launcherBridge = `<script>window.__INCARI_PROFILE__ = ${JSON.stringify(getActiveUser())};<\/script>`;
-        document.open();
-        document.write(launcherBridge + fullHtml);
-        document.close();
+        const launcherBridge = `<script>window.__INCARI_PROFILE__ = ${JSON.stringify(currentProfile)};<\/script>`;
+        const launchBlob = new Blob([launcherBridge + fullHtml], { type: 'text/html;charset=utf-8' });
+        const tabUrl = URL.createObjectURL(launchBlob);
+        window.open(tabUrl, '_blank');
+        window.showToast(`Launched ${info.displayName} in a new tab!`);
       } catch (err) {
         statusText.textContent = `Error: ${err.message}`;
         progressBar.style.background = '#f85149';
-        playBtn.disabled = false;
         console.error(err);
+      } finally {
+        playBtn.disabled = false;
       }
     });
 
