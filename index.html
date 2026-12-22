@@ -308,14 +308,14 @@
       </div>
       <div class="progress-wrap">
         <div class="progress-labels">
-          <span id="status-text">Ready to launch</span>
+          <span id="status-text">Loading version manifest...</span>
           <span id="bytes-text"></span>
         </div>
         <div class="track">
           <div class="fill" id="progress-bar"></div>
         </div>
       </div>
-      <button class="play-btn" id="play-btn">PLAY</button>
+      <button class="play-btn" id="play-btn" disabled>LOADING</button>
     </footer>
   </main>
 
@@ -335,23 +335,7 @@
   </aside>
 
   <script>
-    const VERSIONS = {
-      '2.1.0': {
-        name: 'IncariClient 2.1.0 (Latest)',
-        notes: 'Current production build. Split into 7 chunks for Cloudflare Pages.',
-        estimatedBytes: 142910423,
-        parts: [
-          'offline (6).html.part1',
-          'offline (6).html.part2',
-          'offline (6).html.part3',
-          'offline (6).html.part4',
-          'offline (6).html.part5',
-          'offline (6).html.part6',
-          'offline (6).html.part7'
-        ]
-      }
-    };
-
+    let VERSIONS = {};
     const DB_NAME = 'IncariLauncherDB';
     const STORE_NAME = 'builds';
     const versionSelect = document.getElementById('version-select');
@@ -360,6 +344,17 @@
     const bytesText = document.getElementById('bytes-text');
     const progressBar = document.getElementById('progress-bar');
     const usernameInput = document.getElementById('username-input');
+
+    function getVersionFiles(verId, partCount) {
+      if (!partCount || partCount <= 0) {
+        return [`versions/${verId}/index.html`];
+      }
+      const files = [];
+      for (let i = 1; i <= partCount; i++) {
+        files.push(`versions/${verId}/part${i}`);
+      }
+      return files;
+    }
 
     function openDB() {
       return new Promise((resolve, reject) => {
@@ -468,20 +463,29 @@
     });
 
     async function initVersions() {
-      Object.entries(VERSIONS).forEach(([id, info]) => {
-        const opt = document.createElement('option');
-        opt.value = id;
-        opt.textContent = info.name;
-        versionSelect.appendChild(opt);
-      });
-      await refreshVersionState();
+      try {
+        const res = await fetch(`versions.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('Missing versions.json');
+        const list = await res.json();
+        list.forEach((v) => {
+          VERSIONS[v.id] = v;
+          const opt = document.createElement('option');
+          opt.value = v.id;
+          opt.textContent = v.name || `IncariClient ${v.id}`;
+          versionSelect.appendChild(opt);
+        });
+        playBtn.disabled = false;
+        await refreshVersionState();
+      } catch (err) {
+        statusText.textContent = `Manifest error: ${err.message}`;
+      }
     }
-
     async function refreshVersionState() {
       const ver = versionSelect.value;
       const info = VERSIONS[ver];
-      document.getElementById('version-title').textContent = info.name;
-      document.getElementById('version-notes').textContent = info.notes;
+      if (!info) return;
+      document.getElementById('version-title').textContent = info.name || `IncariClient ${ver}`;
+      document.getElementById('version-notes').textContent = info.notes || `Loaded from /versions/${ver}/`;
       const cached = await getBuild(ver);
       playBtn.textContent = cached ? 'PLAY' : 'INSTALL & PLAY';
       statusText.textContent = cached ? 'Installed in local cache' : 'Ready to download';
@@ -494,7 +498,7 @@
         const row = document.createElement('div');
         row.className = 'info-card';
         row.style.marginBottom = '10px';
-        row.innerHTML = `<strong>${vInfo.name}</strong> — ${item ? `${(item.size / 1048576).toFixed(1)} MB cached` : 'Not downloaded'} ${item ? `<button class="btn-small" onclick="removeCached('${id}')">Delete Cache</button>` : ''}`;
+        row.innerHTML = `<strong>${vInfo.name || id}</strong> — ${item ? `${(item.size / 1048576).toFixed(1)} MB cached` : 'Not downloaded'} ${item ? `<button class="btn-small" onclick="removeCached('${id}')">Delete Cache</button>` : ''}`;
         cacheList.appendChild(row);
       }
     }
@@ -555,8 +559,9 @@
         let htmlBlob = await getBuild(ver);
         if (!htmlBlob) {
           statusText.textContent = 'Connecting to Cloudflare Edge...';
+          const files = getVersionFiles(ver, info.parts);
           const responses = await Promise.all(
-            info.parts.map(async (file) => {
+            files.map(async (file) => {
               const res = await fetch(encodeURI(file));
               if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${file}`);
               return res;
@@ -569,7 +574,7 @@
             if (len > 0) totalBytes += len;
             else hasAllLengths = false;
           }
-          if (!hasAllLengths) totalBytes = info.estimatedBytes;
+          if (!hasAllLengths) totalBytes = (info.parts || 1) * 20400000;
           let loadedBytes = 0;
           const partBlobs = await Promise.all(
             responses.map(async (res) => {
@@ -592,7 +597,7 @@
           htmlBlob = new Blob(partBlobs, { type: 'text/html;charset=utf-8' });
           await saveBuild(ver, htmlBlob);
         }
-        statusText.textContent = `Launching ${info.name} as ${getActiveUser()}...`;
+        statusText.textContent = `Launching ${info.name || ver} as ${getActiveUser()}...`;
         const fullHtml = await htmlBlob.text();
         const launcherBridge = `<script>window.__INCARI_PROFILE__ = ${JSON.stringify(getActiveUser())};<\/script>`;
         document.open();
