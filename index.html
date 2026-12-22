@@ -6,15 +6,15 @@
   <title>Incari Launcher</title>
   <style>
     :root {
-      --bg: #080b10;
+      --bg: #090c11;
       --sidebar: #0e131b;
-      --panel: rgba(20, 27, 38, 0.85);
+      --panel: rgba(19, 25, 35, 0.9);
       --border: rgba(255, 255, 255, 0.08);
-      --text: #f0f6fc;
+      --text: #e6edf3;
       --muted: #8b949e;
       --accent: #38d9a9;
       --accent-hover: #2ec497;
-      --accent-dim: rgba(56, 217, 169, 0.14);
+      --accent-dim: rgba(56, 217, 169, 0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -23,76 +23,74 @@
       color: var(--text);
       height: 100vh;
       display: grid;
-      grid-template-columns: 240px 1fr 270px;
+      grid-template-columns: 230px 1fr;
       overflow: hidden;
     }
 
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 18px rgba(56, 217, 169, 0.35); }
-      50% { box-shadow: 0 0 28px rgba(56, 217, 169, 0.65); }
-    }
-    .anim-fade { animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .anim-fade { animation: fadeSlideUp 0.22s ease-out forwards; }
 
-    /* Sign-In Overlay Modal */
-    .auth-overlay {
+    /* Modals (Sign-In & Startup Tutorial) */
+    .overlay-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 9, 14, 0.86);
-      backdrop-filter: blur(12px);
+      background: rgba(6, 9, 14, 0.84);
+      backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 999;
+      z-index: 1000;
       padding: 20px;
     }
-    .auth-modal {
+    .modal-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       background: #111722;
-      border: 1px solid rgba(56, 217, 169, 0.3);
-      border-radius: 18px;
-      padding: 30px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
-      animation: fadeSlideUp 0.3s ease-out;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      animation: fadeSlideUp 0.25s ease-out;
     }
     .rec-banner {
       background: var(--accent-dim);
-      border: 1px solid rgba(56, 217, 169, 0.35);
-      color: #a7f3d0;
+      border: 1px solid rgba(56, 217, 169, 0.25);
+      color: #b7f5e1;
       font-size: 12px;
       padding: 10px 12px;
       border-radius: 10px;
-      margin: 14px 0 18px;
+      margin: 14px 0 16px;
       line-height: 1.45;
     }
 
+    /* Left Sidebar */
     .sidebar {
       background: var(--sidebar);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      padding: 20px 16px;
+      padding: 20px 14px;
       gap: 16px;
-      overflow-y: auto;
     }
     .brand {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      padding: 0 4px;
     }
     .brand-badge {
-      background: var(--accent);
-      color: #061318;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(56, 217, 169, 0.28);
       font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
+      font-weight: 700;
+      padding: 2px 6px;
       border-radius: 5px;
       text-transform: uppercase;
     }
@@ -100,135 +98,131 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px 14px;
+    }
+    .nav-tabs { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, transform 0.15s;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); transform: translateX(2px); }
+    .nav-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
     }
     input, select {
       width: 100%;
       background: #090d14;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 9px 12px;
+      padding: 8px 11px;
       border-radius: 8px;
       font-size: 13px;
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s;
     }
-    input:focus, select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-dim);
-    }
-    .nav-tabs { display: flex; flex-direction: column; gap: 6px; }
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      text-align: left;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); transform: translateX(3px); }
-    .nav-btn.active {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border-left: 3px solid var(--accent);
-    }
+    input:focus, select:focus { border-color: rgba(56, 217, 169, 0.55); }
+
+    /* Main Content & Cards */
     .main {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background: radial-gradient(circle at top right, #11242b 0%, var(--bg) 65%);
+      background: radial-gradient(circle at top right, #101d24 0%, var(--bg) 60%);
       overflow-y: auto;
+      position: relative;
     }
-    .content-area { padding: 30px; }
+    .content-area { padding: 28px 36px 28px 32px; max-width: 1120px; width: 100%; }
     .hero {
       background: var(--panel);
-      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 26px;
-      margin-bottom: 20px;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 18px;
     }
-    .hero h1 { font-size: 24px; margin-bottom: 8px; }
-    .hero p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .hero h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
+      gap: 14px;
     }
     .info-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
-      transition: transform 0.18s ease, border-color 0.18s ease;
+      transition: border-color 0.18s ease, transform 0.18s ease;
     }
-    .info-card:hover { border-color: rgba(56, 217, 169, 0.35); transform: translateY(-2px); }
+    .info-card:hover { border-color: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
     .info-card h3 { font-size: 14px; margin-bottom: 6px; }
-    .info-card p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .info-card p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 
     .btn-primary {
       background: var(--accent);
-      color: #061318;
+      color: #071419;
       border: none;
-      border-radius: 9px;
-      padding: 10px 16px;
+      border-radius: 8px;
+      padding: 9px 15px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s, background 0.15s;
+      transition: background 0.15s, transform 0.1s;
     }
-    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
-    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.98); }
 
     .btn-small {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 6px 11px;
-      border-radius: 8px;
+      border-radius: 7px;
       font-size: 12px;
       cursor: pointer;
       margin-top: 10px;
       margin-right: 6px;
-      transition: all 0.15s ease;
+      transition: border-color 0.15s, color 0.15s;
     }
-    .btn-small:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-small:active { transform: scale(0.96); }
-    /* Harmonized Floating Glass Launch Bar */
+    .btn-small:hover { border-color: rgba(56, 217, 169, 0.5); color: var(--accent); }
+
+    /* Subtle Launch Dock */
     .launch-bar {
-      margin: 0 24px 20px;
-      background: rgba(16, 22, 32, 0.92);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 217, 169, 0.22);
-      border-radius: 16px;
-      padding: 14px 22px;
+      margin: 0 36px 20px 32px;
+      max-width: 1052px;
+      background: rgba(15, 21, 30, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 20px;
       display: grid;
-      grid-template-columns: 230px 1fr 210px;
+      grid-template-columns: 230px 1fr 170px;
       align-items: center;
-      gap: 20px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      gap: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
     .play-btn {
-      background: linear-gradient(135deg, var(--accent), #20a4f3);
-      color: #051217;
+      background: var(--accent);
+      color: #061318;
       border: none;
-      border-radius: 11px;
-      padding: 13px 22px;
-      font-size: 15px;
+      border-radius: 9px;
+      padding: 12px 20px;
+      font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.4px;
       cursor: pointer;
-      animation: pulseGlow 3s infinite;
-      transition: transform 0.15s ease, filter 0.15s ease;
+      transition: background 0.15s, transform 0.12s;
     }
-    .play-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
-    .play-btn:active:not(:disabled) { transform: scale(0.97); }
-    .play-btn:disabled { opacity: 0.55; cursor: not-allowed; animation: none; }
-
+    .play-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+    .play-btn:active:not(:disabled) { transform: scale(0.98); }
+    .play-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .progress-wrap { width: 100%; }
     .progress-labels {
       display: flex;
@@ -239,7 +233,7 @@
     }
     .track {
       width: 100%;
-      height: 7px;
+      height: 6px;
       background: #080b10;
       border-radius: 999px;
       overflow: hidden;
@@ -247,43 +241,98 @@
     .fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), #20a4f3);
+      background: var(--accent);
       transition: width 0.15s ease-out;
     }
 
-    .social {
-      background: var(--sidebar);
+    /* Collapsible Hover Right Social & Chat Drawer */
+    .right-hover-zone {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 24px;
+      height: 100vh;
+      z-index: 800;
+    }
+    .drawer-tab-pill {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #131a25;
+      border: 1px solid var(--border);
+      border-right: none;
+      border-radius: 10px 0 0 10px;
+      padding: 12px 8px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      z-index: 801;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .social-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 310px;
+      height: 100vh;
+      background: #0e131b;
       border-left: 1px solid var(--border);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.55);
+      transform: translateX(100%);
+      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 850;
       display: flex;
       flex-direction: column;
-      height: 100vh;
     }
-    .social-section { padding: 18px 16px; }
-    .social-section h2 {
-      font-size: 11px;
+    .social-drawer.open { transform: translateX(0); }
+    .drawer-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
       text-transform: uppercase;
       color: var(--muted);
-      letter-spacing: 0.7px;
-      margin-bottom: 12px;
+      letter-spacing: 0.6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-friends {
+      max-height: 36%;
+      overflow-y: auto;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      overflow: hidden;
     }
     .friend-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 13px;
-      padding: 8px 10px;
-      border-radius: 9px;
+      padding: 7px 9px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.14s;
     }
-    .friend-item:hover { background: rgba(255, 255, 255, 0.05); }
+    .friend-item:hover, .friend-item.active { background: rgba(255, 255, 255, 0.05); }
     .dot {
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--accent);
-      margin-right: 8px;
+      margin-right: 7px;
     }
     .chat-log {
       flex: 1;
@@ -291,57 +340,73 @@
       font-size: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 10px;
     }
-    .chat-msg {
-      padding: 8px 12px;
-      border-radius: 10px;
-      line-height: 1.4;
-    }
+    .chat-msg { padding: 8px 11px; border-radius: 9px; line-height: 1.4; }
     .chat-form { display: flex; gap: 6px; }
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+    .setting-row:last-child { border-bottom: none; }
     .toast {
       position: fixed;
-      bottom: 92px;
-      right: 286px;
-      background: #141c28;
-      border: 1px solid var(--accent);
+      bottom: 86px;
+      right: 28px;
+      background: #131a25;
+      border: 1px solid rgba(56, 217, 169, 0.45);
       color: var(--text);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 12px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      padding: 10px 15px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
       z-index: 1200;
-      animation: fadeSlideUp 0.25s ease-out;
+      animation: fadeSlideUp 0.22s ease-out;
     }
     .hidden { display: none !important; }
-    @media (max-width: 900px) {
-      body { grid-template-columns: 1fr; height: auto; overflow: auto; }
-      .social { height: 280px; }
-      .launch-bar { grid-template-columns: 1fr; margin: 12px; }
-    }
   </style>
 </head>
 <body>
-  <!-- SIGN-IN SCREEN MODAL -->
-  <div id="auth-overlay" class="auth-overlay">
-    <div class="auth-modal">
-      <div class="brand" style="font-size:22px;">
+  <!-- SIGN-IN MODAL -->
+  <div id="auth-overlay" class="overlay-backdrop">
+    <div class="modal-card">
+      <div class="brand" style="font-size:20px;padding:0;">
         <span>INCARI</span>
         <span class="brand-badge">Account</span>
       </div>
       <div class="rec-banner">
-        <strong>Incari Account Recommended:</strong> Signing in automatically links your save profile, syncs online friends, shows active server IPs, and enables live chat.
+        <strong>Incari Account Recommended:</strong> Signing in links your save profile automatically, syncs online friends, shows active server IPs, and enables live chat.
       </div>
       <form id="incari-login-form" style="display:flex;flex-direction:column;gap:10px;">
         <input id="login-user" type="text" placeholder="Incari Username" required />
         <input id="login-pass" type="password" placeholder="Password" required />
-        <button type="submit" class="btn-primary" style="width:100%;padding:11px;">Sign In to Incari</button>
+        <button type="submit" class="btn-primary" style="width:100%;padding:10px;">Sign In</button>
         <div id="login-err" style="font-size:12px;color:#f85149;text-align:center;"></div>
       </form>
       <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
         <span id="login-conn-status" style="font-size:11px;color:var(--muted);">Connecting to Incari...</span>
         <button type="button" id="skip-signin-btn" class="btn-small" style="margin:0;">Skip for Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIRST-TIME STARTUP TUTORIAL MODAL -->
+  <div id="tutorial-overlay" class="overlay-backdrop hidden">
+    <div class="modal-card" style="max-width:450px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="brand-badge" id="tut-step-badge">Step 1 of 4</span>
+        <button type="button" id="tut-skip-btn" class="btn-small" style="margin:0;">Close</button>
+      </div>
+      <h2 id="tut-title" style="font-size:19px;margin-bottom:8px;">Welcome to Incari Launcher</h2>
+      <p id="tut-body" style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:20px;"></p>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <button type="button" id="tut-prev-btn" class="btn-small" style="margin:0;">Back</button>
+        <button type="button" id="tut-next-btn" class="btn-primary">Next</button>
       </div>
     </div>
   </div>
@@ -355,35 +420,34 @@
 
     <div class="profile-card">
       <div style="font-size:14px;font-weight:700;"><span class="dot"></span><span id="signed-in-user">Guest</span></div>
-      <div id="account-role-label" style="font-size:11px;color:var(--muted);margin-top:3px;">Local Guest (Sign in recommended)</div>
+      <div id="account-role-label" style="font-size:11px;color:var(--muted);margin-top:3px;">Guest Mode</div>
       <div id="incari-net-status" style="font-size:11px;color:var(--accent);margin-top:2px;">Connecting...</div>
-      <button id="incari-logout-btn" class="btn-small" style="margin-top:10px;width:100%;">Sign In</button>
     </div>
 
     <nav class="nav-tabs">
       <button class="nav-btn active" data-tab="play">Play & Releases</button>
       <button class="nav-btn" data-tab="social">Friends & Servers</button>
-      <button class="nav-btn" data-tab="saves">Profile Saves</button>
       <button class="nav-btn" data-tab="cache">Saved Instances</button>
+      <button class="nav-btn" data-tab="settings">Settings</button>
     </nav>
   </aside>
 
-  <!-- CENTER MAIN AREA -->
+  <!-- CENTER MAIN CONTENT -->
   <main class="main">
     <div class="content-area">
       <section id="tab-play" class="anim-fade">
         <div class="hero">
-          <h1 id="version-title">IncariClient 2.1.0</h1>
-          <p id="version-notes">Latest release build with multi-tab launch, IndexedDB instance caching, and automatic profile saves.</p>
+          <h1 id="version-title">IncariClient 2.1.0 (Latest)</h1>
+          <p id="version-notes">Full offline client build.</p>
         </div>
         <div class="card-grid">
           <div class="info-card">
-            <h3>Multi-Tab Play</h3>
-            <p>Clicking Play launches your game in a dedicated browser tab so you can keep messaging friends and copying server IPs here.</p>
+            <h3>Hover Chat & Online Friends</h3>
+            <p>Move your cursor to the right edge of the window at any time to slide open online friends, copy server IPs, and chat.</p>
           </div>
           <div class="info-card">
             <h3>Automatic Account Saves</h3>
-            <p>Your save data is automatically tied to your active Incari account username with instant JSON backup support.</p>
+            <p>Your save profile is linked directly to your Incari username. Export or import backups anytime in Settings.</p>
           </div>
         </div>
       </section>
@@ -399,11 +463,11 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div>
-              <h3 style="font-size:12px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Friends List</h3>
+              <h3 style="font-size:12px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">All Friends</h3>
               <div id="dash-friends-list" style="max-height:310px;overflow-y:auto;"></div>
             </div>
             <div style="display:flex;flex-direction:column;background:#090d14;border:1px solid var(--border);border-radius:12px;padding:12px;height:340px;">
-              <div id="dm-peer-title" style="font-size:13px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:8px;">Select a friend to message</div>
+              <div class="dm-peer-label" style="font-size:13px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:8px;">Select a friend to message</div>
               <div id="dm-chat-log" class="chat-log"></div>
               <form id="dm-chat-form" class="chat-form">
                 <input id="dm-chat-input" type="text" placeholder="Write a message..." autocomplete="off" />
@@ -413,30 +477,83 @@
           </div>
         </div>
       </section>
-      <section id="tab-saves" class="hidden anim-fade">
-        <div class="hero">
-          <h1>Profile Saves (<span id="save-user-label">Guest</span>)</h1>
-          <p>Your save data is automatically isolated under your current Incari account username.</p>
-          <div style="margin-top:14px;">
-            <button class="btn-small" id="export-save-btn">Export Save (.json)</button>
-            <button class="btn-small" id="import-save-btn">Import Save (.json)</button>
-            <input type="file" id="import-file-input" accept=".json" class="hidden" />
-          </div>
-        </div>
-      </section>
-
       <section id="tab-cache" class="hidden anim-fade">
         <div class="hero">
           <h1>Saved Instances</h1>
-          <p>Edit custom display names/notes for your installed versions or delete cached builds to free disk space.</p>
+          <p>Edit custom display names or notes for your installed instances, or delete cached files to free space.</p>
           <div id="cache-list" style="margin-top:16px;"></div>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="hidden anim-fade">
+        <div class="hero">
+          <h1>Launcher Settings</h1>
+          <p>Configure launch behavior, notifications, audio feedback, saves, and your Incari account.</p>
+
+          <div style="margin-top:14px;">
+            <div class="setting-row">
+              <div>
+                <strong>Launch Game in New Tab</strong>
+                <div style="font-size:12px;color:var(--muted);">Keep the launcher open in the background when clicking Launch (recommended).</div>
+              </div>
+              <input type="checkbox" id="opt-new-tab" checked style="width:18px;height:18px;accent-color:var(--accent);" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Notification Mode</strong>
+                <div style="font-size:12px;color:var(--muted);">Choose how friend alerts and incoming message popups behave.</div>
+              </div>
+              <select id="opt-notif-mode" style="width:190px;">
+                <option value="all">Popups + Sound</option>
+                <option value="visual">Visual Popups Only</option>
+                <option value="off">Muted / Off</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Launcher Sound Effects</strong>
+                <div style="font-size:12px;color:var(--muted);">Subtle UI clicks, drawer slides, and launch chimes.</div>
+              </div>
+              <input type="checkbox" id="opt-sfx" checked style="width:18px;height:18px;accent-color:var(--accent);" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Profile Save Backup (<span id="save-user-label">Guest</span>)</strong>
+                <div style="font-size:12px;color:var(--muted);">Export or restore your current account's local save file.</div>
+              </div>
+              <div>
+                <button class="btn-small" style="margin:0;" id="export-save-btn">Export Save</button>
+                <button class="btn-small" style="margin:0;" id="import-save-btn">Import Save</button>
+                <input type="file" id="import-file-input" accept=".json" class="hidden" />
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Startup Walkthrough</strong>
+                <div style="font-size:12px;color:var(--muted);">Replay the first-time launcher tutorial.</div>
+              </div>
+              <button class="btn-small" style="margin:0;" id="replay-tut-btn">Replay Tutorial</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong id="settings-account-label">Account Session</strong>
+                <div style="font-size:12px;color:var(--muted);">Sign out or switch your active Incari account.</div>
+              </div>
+              <button class="btn-small" style="margin:0;" id="settings-auth-btn">Sign Out</button>
+            </div>
+          </div>
         </div>
       </section>
     </div>
 
     <footer class="launch-bar">
       <div>
-        <label style="font-size:10px; color:var(--muted); display:block; margin-bottom:4px; letter-spacing:0.6px;">SELECTED INSTANCE</label>
+        <label style="font-size:10px; color:var(--muted); display:block; margin-bottom:4px; letter-spacing:0.5px;">INSTANCE</label>
         <select id="version-select"></select>
       </div>
       <div class="progress-wrap">
@@ -448,149 +565,208 @@
           <div class="fill" id="progress-bar"></div>
         </div>
       </div>
-      <button class="play-btn" id="play-btn" disabled>LOADING</button>
+      <button class="play-btn" id="play-btn" disabled>Launch</button>
     </footer>
   </main>
 
-  <aside class="social">
-    <div class="social-section" style="flex:1;overflow-y:auto;">
-      <h2>Online Friends (<span id="online-count">0</span>)</h2>
-      <div id="friends-list"></div>
+  <!-- HOVER-EXPANDABLE RIGHT SOCIAL & CHAT DRAWER -->
+  <div id="right-hover-zone" class="right-hover-zone"></div>
+  <div id="drawer-tab-pill" class="drawer-tab-pill">ONLINE (<span id="drawer-pill-count">0</span>)</div>
+  <aside id="social-drawer" class="social-drawer">
+    <div class="drawer-header">
+      <span>Online Friends (<span id="online-count">0</span>)</span>
+      <span style="font-size:10px;font-weight:500;">Move away to hide</span>
+    </div>
+    <div id="friends-list" class="drawer-friends"></div>
+    <div class="drawer-chat">
+      <div class="dm-peer-label" style="font-size:12px;font-weight:700;padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:8px;">Select an online friend to chat</div>
+      <div id="drawer-chat-log" class="chat-log"></div>
+      <form id="drawer-chat-form" class="chat-form">
+        <input id="drawer-chat-input" type="text" placeholder="Message..." autocomplete="off" />
+        <button type="submit" class="btn-small" style="margin:0;">Send</button>
+      </form>
     </div>
   </aside>
-
   <script src="incari-social.js"></script>
   <script>
     let VERSIONS = {};
     const DB_NAME = 'IncariLauncherDB';
     const STORE_NAME = 'builds';
     const META_KEY = '__incari_instance_meta__';
+    const SETTINGS_KEY = '__incari_launcher_settings__';
+    const TUT_DONE_KEY = '__incari_tutorial_seen__';
+
     const versionSelect = document.getElementById('version-select');
     const playBtn = document.getElementById('play-btn');
     const statusText = document.getElementById('status-text');
     const bytesText = document.getElementById('bytes-text');
     const progressBar = document.getElementById('progress-bar');
 
-    window.showToast = (text) => {
+    // --- Settings State ---
+    const settings = Object.assign({ newTab: true, notifMode: 'all', sfx: true }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+    const optNewTab = document.getElementById('opt-new-tab');
+    const optNotifMode = document.getElementById('opt-notif-mode');
+    const optSfx = document.getElementById('opt-sfx');
+    optNewTab.checked = settings.newTab;
+    optNotifMode.value = settings.notifMode;
+    optSfx.checked = settings.sfx;
+
+    function saveSettings() {
+      settings.newTab = optNewTab.checked;
+      settings.notifMode = optNotifMode.value;
+      settings.sfx = optSfx.checked;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+    [optNewTab, optNotifMode, optSfx].forEach((el) => el.addEventListener('change', () => { saveSettings(); window.playLauncherSfx('click'); }));
+
+    // --- Web Audio UI Sound Effects ---
+    let audioCtx = null;
+    window.playLauncherSfx = (type = 'click') => {
+      if (!settings.sfx && type !== 'pop') return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        if (type === 'click') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+          gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        } else if (type === 'send') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(680, now + 0.07);
+          gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        } else if (type === 'pop') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(660, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.11);
+          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        } else if (type === 'launch') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(360, now); osc.frequency.exponentialRampToValueAtTime(720, now + 0.22);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        }
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.3);
+      } catch {}
+    };
+
+    window.notifyUser = (text, kind = 'info') => {
+      if (settings.notifMode === 'off') return;
+      if (settings.notifMode === 'all' && (kind === 'message' || kind === 'social')) window.playLauncherSfx('pop');
       const t = document.createElement('div');
       t.className = 'toast';
       t.textContent = text;
       document.body.appendChild(t);
-      setTimeout(() => t.remove(), 3500);
+      setTimeout(() => t.remove(), 3400);
     };
 
-    function getInstanceMeta() {
-      return JSON.parse(localStorage.getItem(META_KEY) || '{}');
+    // --- Hover Collapsible Right Drawer ---
+    const drawer = document.getElementById('social-drawer');
+    const pill = document.getElementById('drawer-tab-pill');
+    let closeDrawerTimer = null;
+    function openDrawer() {
+      clearTimeout(closeDrawerTimer);
+      if (!drawer.classList.contains('open')) window.playLauncherSfx('click');
+      drawer.classList.add('open');
+      pill.style.opacity = '0';
     }
-
-    function saveInstanceMeta(meta) {
-      localStorage.setItem(META_KEY, JSON.stringify(meta));
+    function scheduleCloseDrawer() {
+      closeDrawerTimer = setTimeout(() => {
+        drawer.classList.remove('open');
+        pill.style.opacity = '1';
+      }, 280);
     }
+    document.getElementById('right-hover-zone').addEventListener('mouseenter', openDrawer);
+    pill.addEventListener('mouseenter', openDrawer);
+    drawer.addEventListener('mouseenter', () => clearTimeout(closeDrawerTimer));
+    drawer.addEventListener('mouseleave', scheduleCloseDrawer);
 
-    function getVersionFiles(verId, partCount) {
-      if (!partCount || partCount <= 0) return [`versions/${verId}/index.html`];
-      const files = [];
-      for (let i = 1; i <= partCount; i++) files.push(`versions/${verId}/part${i}`);
-      return files;
+    // --- Startup Tutorial ---
+    const TUT_STEPS = [
+      { title: 'Welcome to Incari Launcher', body: 'Manage your IncariClient releases, chat with online friends, and keep isolated save profiles in one place.' },
+      { title: 'Hover Edge Chat & Server Copy', body: 'Move your mouse to the right edge of the screen anytime to slide out your online friends list, copy active server IPs, and send direct messages.' },
+      { title: 'Saved Instances & Multi-Tab Launch', body: 'Versions download once to your browser cache. Clicking Launch opens the client in a new tab by default so your launcher stays ready.' },
+      { title: 'Customize in Settings', body: 'Visit the Settings tab to toggle new-tab launching, adjust notification sounds, export save backups, or replay this guide.' }
+    ];
+    let tutIndex = 0;
+    const tutOverlay = document.getElementById('tutorial-overlay');
+    function renderTutorial() {
+      const s = TUT_STEPS[tutIndex];
+      document.getElementById('tut-step-badge').textContent = `Step ${tutIndex + 1} of ${TUT_STEPS.length}`;
+      document.getElementById('tut-title').textContent = s.title;
+      document.getElementById('tut-body').textContent = s.body;
+      document.getElementById('tut-prev-btn').style.visibility = tutIndex === 0 ? 'hidden' : 'visible';
+      document.getElementById('tut-next-btn').textContent = tutIndex === TUT_STEPS.length - 1 ? 'Finish' : 'Next';
     }
-
+    function startTutorial() { tutIndex = 0; renderTutorial(); tutOverlay.classList.remove('hidden'); }
+    document.getElementById('tut-prev-btn').addEventListener('click', () => { if (tutIndex > 0) { tutIndex--; window.playLauncherSfx('click'); renderTutorial(); } });
+    document.getElementById('tut-next-btn').addEventListener('click', () => {
+      window.playLauncherSfx('click');
+      if (tutIndex < TUT_STEPS.length - 1) { tutIndex++; renderTutorial(); }
+      else { localStorage.setItem(TUT_DONE_KEY, '1'); tutOverlay.classList.add('hidden'); }
+    });
+    document.getElementById('tut-skip-btn').addEventListener('click', () => { localStorage.setItem(TUT_DONE_KEY, '1'); tutOverlay.classList.add('hidden'); });
+    document.getElementById('replay-tut-btn').addEventListener('click', startTutorial);
+    if (!localStorage.getItem(TUT_DONE_KEY)) startTutorial();
+    // --- IndexedDB & Profile Isolation ---
+    function getInstanceMeta() { return JSON.parse(localStorage.getItem(META_KEY) || '{}'); }
+    function saveInstanceMeta(m) { localStorage.setItem(META_KEY, JSON.stringify(m)); }
+    function getVersionFiles(verId, count) {
+      if (!count || count <= 0) return [`versions/${verId}/index.html`];
+      return Array.from({ length: count }, (_, i) => `versions/${verId}/part${i + 1}`);
+    }
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(STORE_NAME)) req.result.createObjectStore(STORE_NAME);
-        };
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE_NAME)) req.result.createObjectStore(STORE_NAME); };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
     }
-
     async function getBuild(ver) {
       const db = await openDB();
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get(ver);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
-      });
+      return new Promise((res) => { const r = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(ver); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
     }
-
     async function saveBuild(ver, blob) {
       const db = await openDB();
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(blob, ver);
-        tx.oncomplete = () => resolve();
-      });
+      return new Promise((res) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).put(blob, ver); tx.oncomplete = () => res(); });
     }
-
     async function deleteBuild(ver) {
       const db = await openDB();
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(ver);
-        tx.oncomplete = () => resolve();
-      });
+      return new Promise((res) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).delete(ver); tx.oncomplete = () => res(); });
     }
-    let currentProfile = 'Guest';
 
-    function snapshotCurrentLocalStorage(previousUser) {
-      if (!previousUser) return;
+    let currentProfile = 'Guest';
+    function snapshotSave(user) {
       const data = {};
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k.startsWith('__incari_') && k !== 'incari_chat_session_v1') data[k] = localStorage.getItem(k);
       }
-      localStorage.setItem(`__incari_launcher_save_${previousUser}`, JSON.stringify(data));
+      localStorage.setItem(`__incari_launcher_save_${user}`, JSON.stringify(data));
     }
-
-    function loadProfileIntoLocalStorage(user) {
-      const toRemove = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k.startsWith('__incari_') && k !== 'incari_chat_session_v1') toRemove.push(k);
-      }
-      toRemove.forEach((k) => localStorage.removeItem(k));
+    function loadSave(user) {
+      const rm = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k.startsWith('__incari_') && k !== 'incari_chat_session_v1') rm.push(k); }
+      rm.forEach((k) => localStorage.removeItem(k));
       const raw = localStorage.getItem(`__incari_launcher_save_${user}`);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        Object.entries(parsed).forEach(([k, v]) => localStorage.setItem(k, v));
-      }
+      if (raw) Object.entries(JSON.parse(raw)).forEach(([k, v]) => localStorage.setItem(k, v));
       document.getElementById('save-user-label').textContent = user;
     }
-
-    window.setLauncherProfile = (newUser) => {
-      snapshotCurrentLocalStorage(currentProfile);
-      currentProfile = newUser || 'Guest';
-      loadProfileIntoLocalStorage(currentProfile);
-    };
-
-    loadProfileIntoLocalStorage('Guest');
+    window.setLauncherProfile = (u) => { snapshotSave(currentProfile); currentProfile = u || 'Guest'; loadSave(currentProfile); };
+    loadSave('Guest');
 
     document.getElementById('export-save-btn').addEventListener('click', () => {
-      snapshotCurrentLocalStorage(currentProfile);
-      const raw = localStorage.getItem(`__incari_launcher_save_${currentProfile}`) || '{}';
-      const blob = new Blob([raw], { type: 'application/json' });
+      snapshotSave(currentProfile);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${currentProfile}_incari_save.json`;
-      a.click();
+      a.href = URL.createObjectURL(new Blob([localStorage.getItem(`__incari_launcher_save_${currentProfile}`) || '{}'], { type: 'application/json' }));
+      a.download = `${currentProfile}_incari_save.json`; a.click();
     });
-
-    document.getElementById('import-save-btn').addEventListener('click', () => {
-      document.getElementById('import-file-input').click();
-    });
-
+    document.getElementById('import-save-btn').addEventListener('click', () => document.getElementById('import-file-input').click());
     document.getElementById('import-file-input').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const text = await file.text();
-      JSON.parse(text);
-      localStorage.setItem(`__incari_launcher_save_${currentProfile}`, text);
-      loadProfileIntoLocalStorage(currentProfile);
-      window.showToast(`Imported save for ${currentProfile}`);
+      const f = e.target.files[0]; if (!f) return;
+      const txt = await f.text(); JSON.parse(txt);
+      localStorage.setItem(`__incari_launcher_save_${currentProfile}`, txt); loadSave(currentProfile);
+      window.notifyUser(`Imported save for ${currentProfile}`);
     });
 
+    // --- Versions & Saved Instances ---
     async function initVersions() {
       try {
         const res = await fetch(`versions.json?t=${Date.now()}`);
@@ -599,39 +775,29 @@
         const meta = getInstanceMeta();
         versionSelect.innerHTML = '';
         list.forEach((v) => {
-          const custom = meta[v.id] || {};
-          VERSIONS[v.id] = { ...v, displayName: custom.name || v.name || `IncariClient ${v.id}`, displayNotes: custom.notes || v.notes };
-          const opt = document.createElement('option');
-          opt.value = v.id;
-          opt.textContent = VERSIONS[v.id].displayName;
+          const c = meta[v.id] || {};
+          VERSIONS[v.id] = { ...v, displayName: c.name || v.name || `IncariClient ${v.id}`, displayNotes: c.notes || v.notes };
+          const opt = document.createElement('option'); opt.value = v.id; opt.textContent = VERSIONS[v.id].displayName;
           versionSelect.appendChild(opt);
         });
         playBtn.disabled = false;
         await refreshVersionState();
-      } catch (err) {
-        statusText.textContent = `Manifest error: ${err.message}`;
-      }
+      } catch (err) { statusText.textContent = `Manifest error: ${err.message}`; }
     }
-
     async function refreshVersionState() {
-      const ver = versionSelect.value;
-      const info = VERSIONS[ver];
-      if (!info) return;
+      const ver = versionSelect.value; const info = VERSIONS[ver]; if (!info) return;
       document.getElementById('version-title').textContent = info.displayName;
       document.getElementById('version-notes').textContent = info.displayNotes || `Loaded from /versions/${ver}/`;
       const cached = await getBuild(ver);
-      playBtn.textContent = cached ? 'PLAY IN NEW TAB' : 'INSTALL & PLAY';
-      statusText.textContent = cached ? 'Saved in local instances' : 'Ready to download';
+      playBtn.textContent = 'Launch';
+      statusText.textContent = cached ? 'Ready in Saved Instances' : 'Ready to download & launch';
       bytesText.textContent = '';
       progressBar.style.width = cached ? '100%' : '0%';
 
-      const cacheList = document.getElementById('cache-list');
-      cacheList.innerHTML = '';
+      const cacheList = document.getElementById('cache-list'); cacheList.innerHTML = '';
       for (const [id, vInfo] of Object.entries(VERSIONS)) {
         const item = await getBuild(id);
-        const row = document.createElement('div');
-        row.className = 'info-card anim-fade';
-        row.style.marginBottom = '10px';
+        const row = document.createElement('div'); row.className = 'info-card'; row.style.marginBottom = '10px';
         row.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
@@ -649,32 +815,27 @@
     }
 
     window.editInstance = async (ver) => {
+      window.playLauncherSfx('click');
       const info = VERSIONS[ver];
-      const newName = prompt('Instance Display Name:', info.displayName);
-      if (newName === null) return;
-      const newNotes = prompt('Instance Description / Notes:', info.displayNotes || '');
+      const newName = prompt('Instance Display Name:', info.displayName); if (newName === null) return;
+      const newNotes = prompt('Instance Notes:', info.displayNotes || '');
       const meta = getInstanceMeta();
       meta[ver] = { name: newName.trim() || info.name, notes: newNotes !== null ? newNotes.trim() : info.notes };
       saveInstanceMeta(meta);
-      window.showToast(`Updated instance ${ver}`);
-      await initVersions();
-      versionSelect.value = ver;
-      await refreshVersionState();
+      await initVersions(); versionSelect.value = ver; await refreshVersionState();
     };
-
     window.removeCached = async (ver) => {
-      await deleteBuild(ver);
-      window.showToast(`Deleted cached files for ${ver}`);
-      await refreshVersionState();
+      window.playLauncherSfx('click');
+      await deleteBuild(ver); window.notifyUser(`Deleted saved instance ${ver}`); await refreshVersionState();
     };
-
-    versionSelect.addEventListener('change', refreshVersionState);
+    versionSelect.addEventListener('change', () => { window.playLauncherSfx('click'); refreshVersionState(); });
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        window.playLauncherSfx('click');
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        ['play', 'social', 'saves', 'cache'].forEach((t) => {
+        ['play', 'social', 'cache', 'settings'].forEach((t) => {
           document.getElementById(`tab-${t}`).classList.toggle('hidden', btn.dataset.tab !== t);
         });
       });
@@ -682,60 +843,48 @@
 
     playBtn.addEventListener('click', async () => {
       playBtn.disabled = true;
-      const ver = versionSelect.value;
-      const info = VERSIONS[ver];
+      window.playLauncherSfx('launch');
+      const ver = versionSelect.value; const info = VERSIONS[ver];
       try {
         let htmlBlob = await getBuild(ver);
         if (!htmlBlob) {
           statusText.textContent = 'Downloading from Cloudflare Edge...';
           const files = getVersionFiles(ver, info.parts);
-          const responses = await Promise.all(files.map(async (f) => {
-            const res = await fetch(encodeURI(f));
-            if (!res.ok) throw new Error(`HTTP ${res.status} on ${f}`);
-            return res;
-          }));
+          const responses = await Promise.all(files.map(async (f) => { const r = await fetch(encodeURI(f)); if (!r.ok) throw new Error(`HTTP ${r.status} on ${f}`); return r; }));
           let totalBytes = 0, hasLengths = true;
-          for (const r of responses) {
-            const len = Number(r.headers.get('Content-Length'));
-            if (len > 0) totalBytes += len; else hasLengths = false;
-          }
+          for (const r of responses) { const l = Number(r.headers.get('Content-Length')); if (l > 0) totalBytes += l; else hasLengths = false; }
           if (!hasLengths) totalBytes = (info.parts || 1) * 20400000;
           let loadedBytes = 0;
           const partBlobs = await Promise.all(responses.map(async (res) => {
-            const reader = res.body.getReader();
-            const chunks = [];
+            const reader = res.body.getReader(); const chunks = [];
             while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
-              chunks.push(value);
-              loadedBytes += value.byteLength;
+              const { done, value } = await reader.read(); if (done) break;
+              chunks.push(value); loadedBytes += value.byteLength;
               const pct = Math.min(100, Math.round((loadedBytes / totalBytes) * 100));
-              progressBar.style.width = `${pct}%`;
-              statusText.textContent = `Downloading ${ver} (${pct}%)...`;
+              progressBar.style.width = `${pct}%`; statusText.textContent = `Downloading ${ver} (${pct}%)...`;
               bytesText.textContent = `${(loadedBytes / 1048576).toFixed(1)} / ${(totalBytes / 1048576).toFixed(1)} MB`;
             }
             return new Blob(chunks);
           }));
-          statusText.textContent = 'Saving instance locally...';
+          statusText.textContent = 'Saving instance...';
           htmlBlob = new Blob(partBlobs, { type: 'text/html;charset=utf-8' });
-          await saveBuild(ver, htmlBlob);
-          await refreshVersionState();
+          await saveBuild(ver, htmlBlob); await refreshVersionState();
         }
 
-        statusText.textContent = `Opening ${info.displayName} in new tab...`;
         const fullHtml = await htmlBlob.text();
-        const launcherBridge = `<script>window.__INCARI_PROFILE__ = ${JSON.stringify(currentProfile)};<\/script>`;
-        const launchBlob = new Blob([launcherBridge + fullHtml], { type: 'text/html;charset=utf-8' });
-        const tabUrl = URL.createObjectURL(launchBlob);
-        window.open(tabUrl, '_blank');
-        window.showToast(`Launched ${info.displayName} in a new tab!`);
+        const bridge = `<script>window.__INCARI_PROFILE__ = ${JSON.stringify(currentProfile)};<\/script>`;
+        if (settings.newTab) {
+          const url = URL.createObjectURL(new Blob([bridge + fullHtml], { type: 'text/html;charset=utf-8' }));
+          window.open(url, '_blank');
+          statusText.textContent = `Launched ${info.displayName} in new tab`;
+          window.notifyUser(`Launched ${info.displayName} in a new tab`);
+        } else {
+          document.open(); document.write(bridge + fullHtml); document.close();
+        }
       } catch (err) {
         statusText.textContent = `Error: ${err.message}`;
         progressBar.style.background = '#f85149';
-        console.error(err);
-      } finally {
-        playBtn.disabled = false;
-      }
+      } finally { playBtn.disabled = false; }
     });
 
     initVersions();
