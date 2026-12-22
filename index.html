@@ -32,7 +32,8 @@
       display: flex;
       flex-direction: column;
       padding: 20px 16px;
-      gap: 20px;
+      gap: 16px;
+      overflow-y: auto;
     }
     .brand {
       font-size: 18px;
@@ -208,13 +209,6 @@
       background: #3fb950;
       margin-right: 8px;
     }
-    .chat-box {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-      overflow: hidden;
-    }
     .chat-log {
       flex: 1;
       overflow-y: auto;
@@ -230,12 +224,11 @@
       border-radius: 8px;
       line-height: 1.4;
     }
-    .chat-msg strong { color: var(--accent); }
     .chat-form { display: flex; gap: 6px; }
     .hidden { display: none; }
     @media (max-width: 900px) {
       body { grid-template-columns: 1fr; height: auto; overflow: auto; }
-      .social { height: 400px; }
+      .social { height: 300px; }
       .launch-bar { grid-template-columns: 1fr; }
     }
   </style>
@@ -246,17 +239,35 @@
       <span>INCARI</span>
       <span class="brand-badge">Launcher</span>
     </div>
+
     <div class="profile-card">
-      <label for="username-input">ACTIVE PROFILE / USERNAME</label>
-      <div class="profile-row">
-        <input id="username-input" type="text" placeholder="Enter username..." />
+      <label>INCARI ACCOUNT</label>
+      <div id="auth-logged-out">
+        <form id="incari-login-form" style="display:flex;flex-direction:column;gap:6px;">
+          <input id="login-user" type="text" placeholder="Incari Username" required />
+          <input id="login-pass" type="password" placeholder="Password" required />
+          <button type="submit" class="btn-small" style="margin:0;background:var(--accent);color:#fff;border:none;">Sign In</button>
+          <div id="login-err" style="font-size:11px;color:#f85149;"></div>
+        </form>
       </div>
-      <div style="margin-top:8px; font-size:11px; color:var(--muted);" id="save-status">
-        Save slot ready
+      <div id="auth-logged-in" class="hidden">
+        <div style="font-size:13px;font-weight:700;"><span class="dot"></span><span id="signed-in-user">Player</span></div>
+        <div id="incari-net-status" style="font-size:11px;color:var(--muted);margin-top:2px;">Connected</div>
+        <button id="incari-logout-btn" class="btn-small" style="margin-top:8px;">Sign Out</button>
       </div>
     </div>
+
+    <div class="profile-card">
+      <label for="username-input">LOCAL SAVE PROFILE</label>
+      <div class="profile-row">
+        <input id="username-input" type="text" placeholder="Save slot name..." />
+      </div>
+      <div style="margin-top:8px; font-size:11px; color:var(--muted);" id="save-status">Save slot ready</div>
+    </div>
+
     <nav class="nav-tabs">
       <button class="nav-btn active" data-tab="play">Play & Releases</button>
+      <button class="nav-btn" data-tab="social">Friends & Servers</button>
       <button class="nav-btn" data-tab="saves">Profile Saves</button>
       <button class="nav-btn" data-tab="cache">Cached Builds</button>
     </nav>
@@ -271,8 +282,8 @@
         </div>
         <div class="card-grid">
           <div class="info-card">
-            <h3>Isolated Save Slots</h3>
-            <p>Each username maintains its own separate localStorage & save backup so you can switch accounts safely.</p>
+            <h3>Incari Network</h3>
+            <p>Sign in on the left to view online friends, copy the server IP they are playing on, and send direct messages.</p>
           </div>
           <div class="info-card">
             <h3>Instant Local Boot</h3>
@@ -280,6 +291,32 @@
           </div>
         </div>
       </section>
+      <section id="tab-social" class="hidden">
+        <div class="hero" style="padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h1>Friends & Active Servers</h1>
+            <form id="dash-add-friend-form" style="display:flex;gap:6px;">
+              <input id="dash-add-friend-input" type="text" placeholder="Add friend by username..." style="width:200px;" />
+              <button type="submit" class="btn-small" style="margin:0;">Add</button>
+            </form>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div>
+              <h3 style="font-size:12px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Friends List</h3>
+              <div id="dash-friends-list" style="max-height:300px;overflow-y:auto;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:12px;height:330px;">
+              <div id="dm-peer-title" style="font-size:13px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:8px;">Select a friend to message</div>
+              <div id="dm-chat-log" class="chat-log"></div>
+              <form id="dm-chat-form" class="chat-form">
+                <input id="dm-chat-input" type="text" placeholder="Write a message..." autocomplete="off" />
+                <button type="submit" class="btn-small" style="margin:0;">Send</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="tab-saves" class="hidden">
         <div class="hero">
           <h1>Save Manager (<span id="save-user-label">Player</span>)</h1>
@@ -320,20 +357,13 @@
   </main>
 
   <aside class="social">
-    <div class="social-section">
-      <h2>Online Friends (<span id="online-count">1</span>)</h2>
+    <div class="social-section" style="flex:1;overflow-y:auto;">
+      <h2>Online Friends (<span id="online-count">0</span>)</h2>
       <div id="friends-list"></div>
-    </div>
-    <div class="chat-box">
-      <h2 style="font-size:12px; text-transform:uppercase; color:var(--muted); margin-bottom:10px;">Incari Chat</h2>
-      <div class="chat-log" id="chat-log"></div>
-      <form class="chat-form" id="chat-form">
-        <input id="chat-input" type="text" placeholder="Message..." autocomplete="off" />
-        <button class="btn-small" style="margin:0;" type="submit">Send</button>
-      </form>
     </div>
   </aside>
 
+  <script src="incari-social.js"></script>
   <script>
     let VERSIONS = {};
     const DB_NAME = 'IncariLauncherDB';
@@ -346,13 +376,9 @@
     const usernameInput = document.getElementById('username-input');
 
     function getVersionFiles(verId, partCount) {
-      if (!partCount || partCount <= 0) {
-        return [`versions/${verId}/index.html`];
-      }
+      if (!partCount || partCount <= 0) return [`versions/${verId}/index.html`];
       const files = [];
-      for (let i = 1; i <= partCount; i++) {
-        files.push(`versions/${verId}/part${i}`);
-      }
+      for (let i = 1; i <= partCount; i++) files.push(`versions/${verId}/part${i}`);
       return files;
     }
 
@@ -360,9 +386,7 @@
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(STORE_NAME)) {
-            req.result.createObjectStore(STORE_NAME);
-          }
+          if (!req.result.objectStoreNames.contains(STORE_NAME)) req.result.createObjectStore(STORE_NAME);
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -405,7 +429,9 @@
       const data = {};
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!k.startsWith('__incari_launcher_')) data[k] = localStorage.getItem(k);
+        if (!k.startsWith('__incari_launcher_') && k !== 'incari_chat_session_v1') {
+          data[k] = localStorage.getItem(k);
+        }
       }
       localStorage.setItem(`__incari_launcher_save_${previousUser}`, JSON.stringify(data));
     }
@@ -414,7 +440,7 @@
       const toRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!k.startsWith('__incari_launcher_')) toRemove.push(k);
+        if (!k.startsWith('__incari_launcher_') && k !== 'incari_chat_session_v1') toRemove.push(k);
       }
       toRemove.forEach((k) => localStorage.removeItem(k));
       const raw = localStorage.getItem(`__incari_launcher_save_${user}`);
@@ -435,7 +461,6 @@
       localStorage.setItem('__incari_launcher_active_user', currentProfile);
       loadProfileIntoLocalStorage(currentProfile);
       document.getElementById('save-status').textContent = `Switched to ${currentProfile}`;
-      renderSocial();
     });
 
     document.getElementById('export-save-btn').addEventListener('click', () => {
@@ -461,7 +486,6 @@
       loadProfileIntoLocalStorage(currentProfile);
       alert(`Imported save for ${currentProfile}!`);
     });
-
     async function initVersions() {
       try {
         const res = await fetch(`versions.json?t=${Date.now()}`);
@@ -480,6 +504,7 @@
         statusText.textContent = `Manifest error: ${err.message}`;
       }
     }
+
     async function refreshVersionState() {
       const ver = versionSelect.value;
       const info = VERSIONS[ver];
@@ -514,41 +539,10 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        ['play', 'saves', 'cache'].forEach((t) => {
+        ['play', 'social', 'saves', 'cache'].forEach((t) => {
           document.getElementById(`tab-${t}`).classList.toggle('hidden', btn.dataset.tab !== t);
         });
       });
-    });
-
-    const chatChannel = new BroadcastChannel('incari_launcher_chat');
-    const messages = JSON.parse(localStorage.getItem('__incari_launcher_chat_log') || '[]');
-
-    function renderSocial() {
-      const user = getActiveUser();
-      document.getElementById('friends-list').innerHTML = `<div class="friend-item"><span><span class="dot"></span>${user} (You)</span><span style="color:var(--muted);font-size:11px;">In Launcher</span></div>`;
-      const log = document.getElementById('chat-log');
-      log.innerHTML = messages.map((m) => `<div class="chat-msg"><strong>${m.user}:</strong> ${m.text}</div>`).join('');
-      log.scrollTop = log.scrollHeight;
-    }
-
-    function pushMessage(msg) {
-      messages.push(msg);
-      if (messages.length > 50) messages.shift();
-      localStorage.setItem('__incari_launcher_chat_log', JSON.stringify(messages));
-      renderSocial();
-    }
-
-    chatChannel.onmessage = (e) => pushMessage(e.data);
-
-    document.getElementById('chat-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
-      if (!text) return;
-      const msg = { user: getActiveUser(), text };
-      pushMessage(msg);
-      chatChannel.postMessage(msg);
-      input.value = '';
     });
 
     playBtn.addEventListener('click', async () => {
@@ -611,7 +605,6 @@
       }
     });
 
-    renderSocial();
     initVersions();
   </script>
 </body>
